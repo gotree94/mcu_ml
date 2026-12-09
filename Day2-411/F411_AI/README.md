@@ -918,23 +918,37 @@ source: MNIST test idx (label=6)
 pred : 6 (score~0.996)  pc_roundtrip=4.0ms
 label: 6  OK
 
-(base) C:\Users\Administrator>python pc_mnist_uart.py --port COM10 --image mydigit.png --show --invert
-Traceback (most recent call last):
-  File "C:\Users\Administrator\pc_mnist_uart.py", line 133, in <module>
-    raise SystemExit(main())
-                     ^^^^^^
-  File "C:\Users\Administrator\pc_mnist_uart.py", line 82, in main
-    img = load_from_image(args.image, args.invert)
-          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\Administrator\pc_mnist_uart.py", line 55, in load_from_image
-    img = Image.open(path).convert("L")
-          ^^^^^^^^^^^^^^^^
-  File "C:\ProgramData\anaconda3\Lib\site-packages\PIL\Image.py", line 3635, in open
-    fp = builtins.open(filename, "rb")
-         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-FileNotFoundError: [Errno 2] No such file or directory: 'mydigit.png'
+(base) C:\Users\Administrator>python pc_mnist_uart.py --port COM10 --image mnist_samples\sample_0_label_7.bmp --show
 
-(base) C:\Users\Administrator>
+
+
+
+
+
+
+      -#*+:.
+      %@@@@@########*:
+      :=:=*%@%@@@@%@@+
+            : :::: @@=
+                  -@%
+                  @@-
+                 +@@.
+                :@@:
+                +@#
+                %@:
+               =@#
+              :@@:
+              %@*
+             #@%.
+            .@@-
+           .%@=
+           +@@:
+          :@@@:
+          =@@%.
+          =@%
+
+source: mnist_samples\sample_0_label_7.bmp
+pred : 7 (score~0.996)  pc_roundtrip=4.6ms
 ```
 
 ## 8. 자주 발생한 문제와 원인
