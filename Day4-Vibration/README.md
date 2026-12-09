@@ -36,6 +36,164 @@ python train_vibration_tflite.py --data_dir . --out_dir .
 python make_validation_data.py --tflite vib_int8.tflite --test_npz vib_test.npz --out validation_vib_int8.npz
 ```
 
+```
+(base) C:\Users\Administrator>cd C:\Users\Administrator\Vibration\pc
+
+(base) C:\Users\Administrator\Vibration\pc>python make_vibration_dataset.py --source synthetic --out_dir .
+saved: vib_train.npz vib_test.npz
+train: (2880, 256, 1) (2880,) test: (720, 256, 1) (720,)
+classes: ['normal', 'unbalance', 'bearing']
+  0 normal: train=963 test=237
+  1 unbalance: train=964 test=236
+  2 bearing: train=953 test=247
+
+(base) C:\Users\Administrator\Vibration\pc>python train_vibration_tflite.py --data_dir . --out_dir .
+2026-12-09 22:44:22.466572: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+2026-12-09 22:44:23.638521: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+2026-12-09 22:44:29.188650: I tensorflow/core/platform/cpu_feature_guard.cc:210] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: SSE3 SSE4.1 SSE4.2 AVX AVX2 FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+Model: "functional"
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━┓
+┃ Layer (type)                         ┃ Output Shape                ┃         Param # ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━┩
+│ input_layer (InputLayer)             │ (None, 256, 1)              │               0 │
+├──────────────────────────────────────┼─────────────────────────────┼─────────────────┤
+│ conv1d (Conv1D)                      │ (None, 256, 16)             │             160 │
+├──────────────────────────────────────┼─────────────────────────────┼─────────────────┤
+│ max_pooling1d (MaxPooling1D)         │ (None, 128, 16)             │               0 │
+├──────────────────────────────────────┼─────────────────────────────┼─────────────────┤
+│ conv1d_1 (Conv1D)                    │ (None, 128, 32)             │           3,616 │
+├──────────────────────────────────────┼─────────────────────────────┼─────────────────┤
+│ max_pooling1d_1 (MaxPooling1D)       │ (None, 64, 32)              │               0 │
+├──────────────────────────────────────┼─────────────────────────────┼─────────────────┤
+│ conv1d_2 (Conv1D)                    │ (None, 64, 32)              │           5,152 │
+├──────────────────────────────────────┼─────────────────────────────┼─────────────────┤
+│ global_average_pooling1d             │ (None, 32)                  │               0 │
+│ (GlobalAveragePooling1D)             │                             │                 │
+├──────────────────────────────────────┼─────────────────────────────┼─────────────────┤
+│ dense (Dense)                        │ (None, 32)                  │           1,056 │
+├──────────────────────────────────────┼─────────────────────────────┼─────────────────┤
+│ dense_1 (Dense)                      │ (None, 3)                   │              99 │
+└──────────────────────────────────────┴─────────────────────────────┴─────────────────┘
+ Total params: 10,083 (39.39 KB)
+ Trainable params: 10,083 (39.39 KB)
+ Non-trainable params: 0 (0.00 B)
+Epoch 1/15
+36/36 - 2s - 54ms/step - accuracy: 0.5516 - loss: 1.0651 - val_accuracy: 0.5938 - val_loss: 0.9885
+Epoch 2/15
+36/36 - 0s - 10ms/step - accuracy: 0.6554 - loss: 0.7749 - val_accuracy: 0.6944 - val_loss: 0.5662
+Epoch 3/15
+36/36 - 0s - 10ms/step - accuracy: 0.7439 - loss: 0.4818 - val_accuracy: 0.7587 - val_loss: 0.4500
+Epoch 4/15
+36/36 - 0s - 10ms/step - accuracy: 0.7808 - loss: 0.4255 - val_accuracy: 0.8073 - val_loss: 0.4192
+Epoch 5/15
+36/36 - 0s - 11ms/step - accuracy: 0.8090 - loss: 0.3997 - val_accuracy: 0.8576 - val_loss: 0.3874
+Epoch 6/15
+36/36 - 0s - 10ms/step - accuracy: 0.7964 - loss: 0.3878 - val_accuracy: 0.7726 - val_loss: 0.3983
+Epoch 7/15
+36/36 - 0s - 9ms/step - accuracy: 0.8333 - loss: 0.3576 - val_accuracy: 0.8351 - val_loss: 0.3569
+Epoch 8/15
+36/36 - 0s - 10ms/step - accuracy: 0.8611 - loss: 0.3294 - val_accuracy: 0.8785 - val_loss: 0.3129
+Epoch 9/15
+36/36 - 0s - 10ms/step - accuracy: 0.8672 - loss: 0.3086 - val_accuracy: 0.8698 - val_loss: 0.2976
+Epoch 10/15
+36/36 - 0s - 11ms/step - accuracy: 0.8394 - loss: 0.3303 - val_accuracy: 0.8403 - val_loss: 0.3350
+Epoch 11/15
+36/36 - 0s - 10ms/step - accuracy: 0.8733 - loss: 0.2865 - val_accuracy: 0.8924 - val_loss: 0.2733
+Epoch 12/15
+36/36 - 0s - 9ms/step - accuracy: 0.8798 - loss: 0.2692 - val_accuracy: 0.8958 - val_loss: 0.2667
+Epoch 13/15
+36/36 - 0s - 9ms/step - accuracy: 0.8902 - loss: 0.2573 - val_accuracy: 0.8924 - val_loss: 0.2574
+Epoch 14/15
+36/36 - 0s - 9ms/step - accuracy: 0.8702 - loss: 0.2787 - val_accuracy: 0.8976 - val_loss: 0.2467
+Epoch 15/15
+36/36 - 0s - 10ms/step - accuracy: 0.8976 - loss: 0.2476 - val_accuracy: 0.8889 - val_loss: 0.2507
+test_accuracy=0.9208 loss=0.2281
+Saved artifact at 'C:\Users\Public\Documents\ESTsoft\CreatorTemp\tmphmfxkbqs'. The following endpoints are available:
+
+* Endpoint 'serve'
+  args_0 (POSITIONAL_ONLY): TensorSpec(shape=(None, 256, 1), dtype=tf.float32, name='keras_tensor')
+Output Type:
+  TensorSpec(shape=(None, 3), dtype=tf.float32, name=None)
+Captures:
+  1666125194512: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  1666125194704: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  1666153555792: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  1666153558480: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  1666153559440: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  1666153557712: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  1666153557520: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  1666153558096: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  1666153559632: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  1666153560208: TensorSpec(shape=(), dtype=tf.resource, name=None)
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+W0000 00:00:1796823877.165525    1112 tf_tfl_flatbuffer_helpers.cc:365] Ignored output_format.
+W0000 00:00:1796823877.165839    1112 tf_tfl_flatbuffer_helpers.cc:368] Ignored drop_control_dependency.
+2026-12-09 22:44:37.167679: I tensorflow/cc/saved_model/reader.cc:83] Reading SavedModel from: C:\Users\Public\Documents\ESTsoft\CreatorTemp\tmphmfxkbqs
+2026-12-09 22:44:37.169373: I tensorflow/cc/saved_model/reader.cc:52] Reading meta graph with tags { serve }
+2026-12-09 22:44:37.169524: I tensorflow/cc/saved_model/reader.cc:147] Reading SavedModel debug info (if present) from: C:\Users\Public\Documents\ESTsoft\CreatorTemp\tmphmfxkbqs
+I0000 00:00:1796823877.179035    1112 mlir_graph_optimization_pass.cc:425] MLIR V1 optimization pass is not enabled
+2026-12-09 22:44:37.180907: I tensorflow/cc/saved_model/loader.cc:236] Restoring SavedModel bundle.
+2026-12-09 22:44:37.234475: I tensorflow/cc/saved_model/loader.cc:220] Running initialization op on SavedModel bundle at path: C:\Users\Public\Documents\ESTsoft\CreatorTemp\tmphmfxkbqs
+2026-12-09 22:44:37.247962: I tensorflow/cc/saved_model/loader.cc:471] SavedModel load for tags { serve }; Status: success: OK. Took 80290 microseconds.
+2026-12-09 22:44:37.271428: I tensorflow/compiler/mlir/tensorflow/utils/dump_mlir_util.cc:269] disabling MLIR crash reproducer, set env var `MLIR_CRASH_REPRODUCER_DIRECTORY` to enable.
+Saved artifact at 'C:\Users\Public\Documents\ESTsoft\CreatorTemp\tmp_izsbklf'. The following endpoints are available:
+
+* Endpoint 'serve'
+  args_0 (POSITIONAL_ONLY): TensorSpec(shape=(None, 256, 1), dtype=tf.float32, name='keras_tensor')
+Output Type:
+  TensorSpec(shape=(None, 3), dtype=tf.float32, name=None)
+Captures:
+  1666125194512: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  1666125194704: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  1666153555792: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  1666153558480: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  1666153559440: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  1666153557712: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  1666153557520: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  1666153558096: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  1666153559632: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  1666153560208: TensorSpec(shape=(), dtype=tf.resource, name=None)
+C:\ProgramData\anaconda3\Lib\site-packages\tensorflow\lite\python\convert.py:854: UserWarning: Statistics for quantized inputs were expected, but not specified; continuing anyway.
+  warnings.warn(
+W0000 00:00:1796823877.820906    1112 tf_tfl_flatbuffer_helpers.cc:365] Ignored output_format.
+W0000 00:00:1796823877.821065    1112 tf_tfl_flatbuffer_helpers.cc:368] Ignored drop_control_dependency.
+2026-12-09 22:44:37.822101: I tensorflow/cc/saved_model/reader.cc:83] Reading SavedModel from: C:\Users\Public\Documents\ESTsoft\CreatorTemp\tmp_izsbklf
+2026-12-09 22:44:37.823623: I tensorflow/cc/saved_model/reader.cc:52] Reading meta graph with tags { serve }
+2026-12-09 22:44:37.823721: I tensorflow/cc/saved_model/reader.cc:147] Reading SavedModel debug info (if present) from: C:\Users\Public\Documents\ESTsoft\CreatorTemp\tmp_izsbklf
+2026-12-09 22:44:37.829896: I tensorflow/cc/saved_model/loader.cc:236] Restoring SavedModel bundle.
+2026-12-09 22:44:37.867082: I tensorflow/cc/saved_model/loader.cc:220] Running initialization op on SavedModel bundle at path: C:\Users\Public\Documents\ESTsoft\CreatorTemp\tmp_izsbklf
+2026-12-09 22:44:37.879260: I tensorflow/cc/saved_model/loader.cc:471] SavedModel load for tags { serve }; Status: success: OK. Took 57162 microseconds.
+fully_quantize: 0, inference_type: 6, input_inference_type: INT8, output_inference_type: INT8
+C:\ProgramData\anaconda3\Lib\site-packages\tensorflow\lite\python\interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+int8 input [  1 256   1] <class 'numpy.int8'> (0.003921568393707275, -128)
+int8 output [1 3] <class 'numpy.int8'> (0.00390625, -128)
+sample pred 0 label 1
+saved: vib_float32.tflite vib_int8.tflite
+
+(base) C:\Users\Administrator\Vibration\pc>python make_validation_data.py --tflite vib_int8.tflite --test_npz vib_test.npz --out validation_vib_int8.npz
+2026-12-09 22:44:41.639075: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+2026-12-09 22:44:42.843373: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+C:\ProgramData\anaconda3\Lib\site-packages\tensorflow\lite\python\interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+saved validation_vib_int8.npz
+x: (200, 256, 1) int8 y: (200,)
+scale: 0.003921568393707275 zp: -128
+
+(base) C:\Users\Administrator\Vibration\pc>
+```
+
 ## 4. 실제/공개 데이터 사용 (선택)
 Kaggle/공개 진동 데이터(예: CWRU Bearing Dataset, NASA IMS Bearing)를 CSV로 정리한 뒤 사용 가능.
 CSV 형식(예):
