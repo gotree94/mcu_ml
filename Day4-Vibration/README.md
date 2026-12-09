@@ -26,7 +26,10 @@
 ## 3. PC 실행 (합성 데이터, 즉시 가능)
 ```bat
 pip install numpy tensorflow pyserial pillow matplotlib
-cd D:\github\mcu_ml\Day4-Vibration\pc
+md Vibration
+cd Vibration
+md pc
+cd pc
 
 python make_vibration_dataset.py --source synthetic --out_dir .
 python train_vibration_tflite.py --data_dir . --out_dir .
