@@ -850,6 +850,7 @@ python pc_mnist_uart.py --port COM10 --image mydigit.png --show --invert
 4. 같은 명령을 반복 실행해 연속 추론 확인(리셋 불필요).
 
 ## 7. 실제 성공 로그 (최종)
+
 ```text
 (base) python pc_mnist_uart.py --port COM10 --random --show
 ... (tensorflow oneDNN/MessageFactory 경고는 환경 경고, 동작과 무관) ...
@@ -863,6 +864,78 @@ label: 5  OK
 - `pred == label` 이므로 추론 결과 정상
 - `score~0.996`은 출력 int8 값을 근사 dequant한 참고 점수
 - `pc_roundtrip`은 PC 기준 왕복 시간(UART 전송 + MCU 추론 + 응답)
+
+```text
+(base) C:\Users\Administrator>python pc_mnist_uart.py --port COM10 --random --show
+2026-12-09 20:55:29.256134: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+AttributeError: 'MessageFactory' object has no attribute 'GetPrototype'
+AttributeError: 'MessageFactory' object has no attribute 'GetPrototype'
+AttributeError: 'MessageFactory' object has no attribute 'GetPrototype'
+2026-12-09 20:55:30.301370: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+AttributeError: 'MessageFactory' object has no attribute 'GetPrototype'
+AttributeError: 'MessageFactory' object has no attribute 'GetPrototype'
+
+
+
+
+             :@+
+             -@%
+             -@%  :
+             #@% .=
+             %@+ :=
+             %@. ==
+            =@%  @=
+            *@# :@=
+            %@# =@=
+            %@- =@=
+           :@%   ==
+           +@*
+           #@=
+          -@@
+          *@*
+          #@+   *.
+          @@:   #@-
+         +@%    #@=
+         %@+    #@=
+         :@:    :+:
+
+
+
+
+source: MNIST test idx (label=1)
+pred : 1 (score~0.531)  pc_roundtrip=4.8ms
+label: 1  OK
+
+(base) C:\Users\Administrator>python pc_mnist_uart.py --port COM10 --index 123
+2026-12-09 20:55:43.486322: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+AttributeError: 'MessageFactory' object has no attribute 'GetPrototype'
+AttributeError: 'MessageFactory' object has no attribute 'GetPrototype'
+AttributeError: 'MessageFactory' object has no attribute 'GetPrototype'
+2026-12-09 20:55:44.498072: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+AttributeError: 'MessageFactory' object has no attribute 'GetPrototype'
+AttributeError: 'MessageFactory' object has no attribute 'GetPrototype'
+source: MNIST test idx (label=6)
+pred : 6 (score~0.996)  pc_roundtrip=4.0ms
+label: 6  OK
+
+(base) C:\Users\Administrator>python pc_mnist_uart.py --port COM10 --image mydigit.png --show --invert
+Traceback (most recent call last):
+  File "C:\Users\Administrator\pc_mnist_uart.py", line 133, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "C:\Users\Administrator\pc_mnist_uart.py", line 82, in main
+    img = load_from_image(args.image, args.invert)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\pc_mnist_uart.py", line 55, in load_from_image
+    img = Image.open(path).convert("L")
+          ^^^^^^^^^^^^^^^^
+  File "C:\ProgramData\anaconda3\Lib\site-packages\PIL\Image.py", line 3635, in open
+    fp = builtins.open(filename, "rb")
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'mydigit.png'
+
+(base) C:\Users\Administrator>
+```
 
 ## 8. 자주 발생한 문제와 원인
 
