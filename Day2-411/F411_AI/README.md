@@ -44,17 +44,44 @@ UART_HandleTypeDef huart2;
 
 int main(void)
 {
+
+  /* USER CODE BEGIN 1 */
+
+  /* USER CODE END 1 */
+
+  /* MCU Configuration--------------------------------------------------------*/
+
+  /* Reset of all peripherals, Initializes the Flash interface and the Systick. */
   HAL_Init();
+
+  /* USER CODE BEGIN Init */
+
+  /* USER CODE END Init */
+
+  /* Configure the system clock */
   SystemClock_Config();
 
-  MX_GPIO_Init();
-  MX_USART2_UART_Init();   /* 중요: X-CUBE-AI/printf/UART 수신 전에 초기화 */
-  MX_X_CUBE_AI_Init();
+  /* USER CODE BEGIN SysInit */
 
+  /* USER CODE END SysInit */
+
+  /* Initialize all configured peripherals */
+  MX_GPIO_Init();
+  MX_X_CUBE_AI_Init();
+  /* USER CODE BEGIN 2 */
+  MX_USART2_UART_Init();   /* 중요: X-CUBE-AI/printf/UART 수신 전에 초기화 */
+  /* USER CODE END 2 */
+
+  /* Infinite loop */
+  /* USER CODE BEGIN WHILE */
   while (1)
   {
-    MX_X_CUBE_AI_Process();
+    /* USER CODE END WHILE */
+
+  MX_X_CUBE_AI_Process();
+    /* USER CODE BEGIN 3 */
   }
+  /* USER CODE END 3 */
 }
 ```
 
