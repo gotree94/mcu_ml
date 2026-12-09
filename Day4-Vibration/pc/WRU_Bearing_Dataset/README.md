@@ -541,9 +541,466 @@ void MX_X_CUBE_AI_Process(void)
 #endif
 ```
 
+## UART 실시간 테스트
+프로토콜:
+- PC -> MCU: `0xAA 0x55` + 256 bytes(int8)
+- MCU -> PC: `R,<class>,<score_x1000>\r\n`
+
+단일 테스트:
+```bat
+python pc_vibration_uart.py --port COM10 --test_npz vib_test.npz --index 0 --show
+python pc_vibration_uart.py --port COM10 --test_npz vib_test.npz --random --show
+```
+
+```bat
+(base) C:\Users\Administrator\Vibration\pc\WRU_Bearing_Dataset>python pc_vibration_uart.py --port COM10 --test_npz vib_test.npz --index 0 --show
+
+                                                                  *   **
+                                                                 *
+  **    *                      *    *                           *    *
+         *        **     **   *    *    **   **  **   **
+ *  *  *  ********  ** **       *                  ***  ****
+      *               *    **        ***  ***  **           ****
+*                            *   **
+     *
+                                                                   *
+                                                                    *
+source: vib_test.npz[0] label=2 bytes=256
+pred : 2(outer) (score~0.964)  pc_roundtrip=41.6ms
+label: 2  OK
+
+(base) C:\Users\Administrator\Vibration\pc\WRU_Bearing_Dataset>python pc_vibration_uart.py --port COM10 --test_npz vib_test.npz --random --show
+
+ *   *
+   *               *
+      * * *
+                  * ******* * **     *      *    *      * **
+       * *   ****               ***** **   *    * **   * *    *    *
+  * *      *     *         * *          * *  ***     **     *   *   ****
+*           *                            *          *          *  *
+                                                                 *
+
+                                                             *
+source: vib_test.npz[365] label=2 bytes=256
+pred : 2(outer) (score~0.811)  pc_roundtrip=41.7ms
+label: 2  OK
+```
 
 
+배치 테스트(정확도):
+```bat
+python pc_vibration_uart_batch.py --port COM10 --test_npz vib_test.npz --n 200
+python pc_vibration_uart_batch.py --port COM10 --test_npz vib_test.npz --n 200 --shuffle
+```
 
+
+```bat
+(base) C:\Users\Administrator\Vibration\pc\WRU_Bearing_Dataset>python pc_vibration_uart_batch.py --port COM10 --test_npz vib_test.npz --n 200
+[0] label=2 pred=2 OK 19.7ms
+[1] label=2 pred=2 OK 19.8ms
+[2] label=2 pred=1 NG 20.3ms
+[3] label=2 pred=2 OK 21.0ms
+[4] label=2 pred=2 OK 20.4ms
+[5] label=2 pred=2 OK 20.4ms
+[6] label=2 pred=2 OK 21.2ms
+[7] label=2 pred=2 OK 21.4ms
+[8] label=2 pred=2 OK 20.2ms
+[9] label=2 pred=2 OK 20.9ms
+[10] label=2 pred=2 OK 19.7ms
+[11] label=2 pred=1 NG 20.6ms
+[12] label=2 pred=2 OK 20.0ms
+[13] label=2 pred=2 OK 20.7ms
+[14] label=1 pred=2 NG 20.3ms
+[15] label=2 pred=2 OK 21.3ms
+[16] label=2 pred=2 OK 19.4ms
+[17] label=1 pred=1 OK 20.4ms
+[18] label=2 pred=1 NG 21.3ms
+[19] label=2 pred=2 OK 20.0ms
+[20] label=2 pred=2 OK 20.0ms
+[21] label=2 pred=1 NG 20.8ms
+[22] label=2 pred=1 NG 21.1ms
+[23] label=2 pred=2 OK 19.8ms
+[24] label=2 pred=2 OK 19.5ms
+[25] label=2 pred=1 NG 20.3ms
+[26] label=1 pred=1 OK 20.4ms
+[27] label=2 pred=2 OK 20.5ms
+[28] label=2 pred=2 OK 20.1ms
+[29] label=2 pred=2 OK 19.8ms
+[30] label=1 pred=1 OK 19.8ms
+[31] label=2 pred=2 OK 20.4ms
+[32] label=2 pred=2 OK 19.3ms
+[33] label=2 pred=2 OK 21.4ms
+[34] label=2 pred=2 OK 20.2ms
+[35] label=2 pred=2 OK 20.9ms
+[36] label=1 pred=1 OK 20.8ms
+[37] label=2 pred=1 NG 20.0ms
+[38] label=1 pred=1 OK 20.4ms
+[39] label=2 pred=2 OK 20.2ms
+[40] label=1 pred=1 OK 20.6ms
+[41] label=2 pred=2 OK 21.3ms
+[42] label=2 pred=2 OK 21.2ms
+[43] label=1 pred=2 NG 20.3ms
+[44] label=2 pred=2 OK 20.8ms
+[45] label=2 pred=2 OK 20.2ms
+[46] label=2 pred=2 OK 20.0ms
+[47] label=2 pred=2 OK 20.3ms
+[48] label=2 pred=2 OK 19.4ms
+[49] label=2 pred=2 OK 21.0ms
+[50] label=1 pred=1 OK 19.5ms
+[51] label=2 pred=2 OK 21.4ms
+[52] label=2 pred=2 OK 20.2ms
+[53] label=0 pred=0 OK 20.3ms
+[54] label=1 pred=1 OK 20.2ms
+[55] label=2 pred=2 OK 20.0ms
+[56] label=2 pred=1 NG 21.3ms
+[57] label=2 pred=2 OK 21.1ms
+[58] label=2 pred=2 OK 20.3ms
+[59] label=2 pred=2 OK 20.2ms
+[60] label=2 pred=2 OK 20.1ms
+[61] label=1 pred=1 OK 20.5ms
+[62] label=2 pred=2 OK 20.5ms
+[63] label=1 pred=2 NG 20.9ms
+[64] label=1 pred=2 NG 21.2ms
+[65] label=1 pred=1 OK 20.3ms
+[66] label=2 pred=2 OK 19.7ms
+[67] label=2 pred=2 OK 19.6ms
+[68] label=2 pred=2 OK 20.2ms
+[69] label=2 pred=2 OK 20.8ms
+[70] label=2 pred=2 OK 20.2ms
+[71] label=2 pred=2 OK 19.9ms
+[72] label=2 pred=2 OK 20.4ms
+[73] label=2 pred=2 OK 20.1ms
+[74] label=1 pred=1 OK 19.8ms
+[75] label=2 pred=2 OK 20.0ms
+[76] label=2 pred=2 OK 20.4ms
+[77] label=2 pred=2 OK 20.1ms
+[78] label=1 pred=1 OK 19.8ms
+[79] label=1 pred=2 NG 20.7ms
+[80] label=2 pred=2 OK 21.0ms
+[81] label=1 pred=2 NG 20.4ms
+[82] label=2 pred=1 NG 20.0ms
+[83] label=2 pred=2 OK 19.5ms
+[84] label=1 pred=1 OK 20.0ms
+[85] label=1 pred=1 OK 21.2ms
+[86] label=2 pred=2 OK 21.1ms
+[87] label=2 pred=2 OK 20.1ms
+[88] label=2 pred=2 OK 21.1ms
+[89] label=2 pred=2 OK 19.6ms
+[90] label=2 pred=2 OK 19.4ms
+[91] label=2 pred=1 NG 20.3ms
+[92] label=0 pred=0 OK 19.9ms
+[93] label=0 pred=0 OK 20.2ms
+[94] label=2 pred=2 OK 19.4ms
+[95] label=1 pred=1 OK 20.4ms
+[96] label=1 pred=2 NG 20.8ms
+[97] label=1 pred=1 OK 20.5ms
+[98] label=2 pred=2 OK 20.1ms
+[99] label=2 pred=2 OK 19.6ms
+[100] label=1 pred=1 OK 20.0ms
+[101] label=2 pred=1 NG 21.1ms
+[102] label=2 pred=2 OK 19.7ms
+[103] label=2 pred=2 OK 21.3ms
+[104] label=2 pred=2 OK 19.9ms
+[105] label=1 pred=1 OK 20.3ms
+[106] label=2 pred=2 OK 20.2ms
+[107] label=1 pred=1 OK 20.0ms
+[108] label=0 pred=0 OK 20.6ms
+[109] label=2 pred=2 OK 21.1ms
+[110] label=1 pred=2 NG 20.6ms
+[111] label=2 pred=2 OK 21.9ms
+[112] label=2 pred=2 OK 21.1ms
+[113] label=2 pred=2 OK 20.3ms
+[114] label=2 pred=1 NG 19.9ms
+[115] label=2 pred=2 OK 21.0ms
+[116] label=2 pred=2 OK 20.1ms
+[117] label=1 pred=1 OK 20.8ms
+[118] label=2 pred=2 OK 19.6ms
+[119] label=0 pred=0 OK 20.0ms
+[120] label=1 pred=2 NG 20.1ms
+[121] label=1 pred=1 OK 18.8ms
+[122] label=2 pred=2 OK 21.1ms
+[123] label=2 pred=2 OK 19.3ms
+[124] label=2 pred=2 OK 20.5ms
+[125] label=1 pred=1 OK 20.1ms
+[126] label=1 pred=1 OK 19.6ms
+[127] label=1 pred=1 OK 21.0ms
+[128] label=1 pred=2 NG 21.1ms
+[129] label=2 pred=2 OK 21.0ms
+[130] label=1 pred=1 OK 20.6ms
+[131] label=2 pred=2 OK 20.0ms
+[132] label=2 pred=2 OK 19.8ms
+[133] label=1 pred=1 OK 20.2ms
+[134] label=2 pred=2 OK 20.4ms
+[135] label=1 pred=1 OK 20.1ms
+[136] label=1 pred=1 OK 19.7ms
+[137] label=0 pred=0 OK 20.6ms
+[138] label=1 pred=2 NG 20.8ms
+[139] label=2 pred=2 OK 20.6ms
+[140] label=1 pred=1 OK 20.1ms
+[141] label=2 pred=1 NG 20.2ms
+[142] label=1 pred=2 NG 19.8ms
+[143] label=1 pred=1 OK 19.7ms
+[144] label=2 pred=2 OK 20.6ms
+[145] label=2 pred=2 OK 20.1ms
+[146] label=2 pred=2 OK 21.7ms
+[147] label=1 pred=1 OK 20.0ms
+[148] label=2 pred=2 OK 21.6ms
+[149] label=2 pred=2 OK 20.3ms
+[150] label=1 pred=2 NG 19.6ms
+[151] label=1 pred=1 OK 20.1ms
+[152] label=2 pred=2 OK 19.9ms
+[153] label=2 pred=2 OK 20.2ms
+[154] label=1 pred=1 OK 20.1ms
+[155] label=2 pred=2 OK 19.5ms
+[156] label=2 pred=2 OK 19.7ms
+[157] label=0 pred=0 OK 19.9ms
+[158] label=2 pred=2 OK 20.6ms
+[159] label=2 pred=2 OK 21.0ms
+[160] label=0 pred=0 OK 18.7ms
+[161] label=2 pred=2 OK 20.4ms
+[162] label=1 pred=1 OK 20.4ms
+[163] label=1 pred=1 OK 20.2ms
+[164] label=0 pred=0 OK 19.9ms
+[165] label=2 pred=2 OK 20.4ms
+[166] label=2 pred=2 OK 20.2ms
+[167] label=0 pred=0 OK 20.8ms
+[168] label=1 pred=2 NG 20.1ms
+[169] label=2 pred=2 OK 20.6ms
+[170] label=2 pred=1 NG 20.3ms
+[171] label=1 pred=1 OK 19.9ms
+[172] label=1 pred=2 NG 20.1ms
+[173] label=1 pred=1 OK 20.5ms
+[174] label=1 pred=1 OK 19.8ms
+[175] label=2 pred=2 OK 19.8ms
+[176] label=1 pred=1 OK 19.9ms
+[177] label=2 pred=2 OK 19.9ms
+[178] label=1 pred=1 OK 20.6ms
+[179] label=2 pred=2 OK 21.0ms
+[180] label=2 pred=2 OK 19.7ms
+[181] label=1 pred=1 OK 20.0ms
+[182] label=1 pred=1 OK 20.2ms
+[183] label=0 pred=0 OK 18.9ms
+[184] label=2 pred=2 OK 20.5ms
+[185] label=2 pred=2 OK 20.2ms
+[186] label=2 pred=1 NG 19.5ms
+[187] label=2 pred=2 OK 20.0ms
+[188] label=2 pred=2 OK 19.7ms
+[189] label=2 pred=2 OK 20.2ms
+[190] label=2 pred=2 OK 21.1ms
+[191] label=2 pred=2 OK 19.7ms
+[192] label=1 pred=2 NG 20.0ms
+[193] label=2 pred=2 OK 20.4ms
+[194] label=2 pred=2 OK 20.9ms
+[195] label=2 pred=2 OK 20.4ms
+[196] label=1 pred=1 OK 21.4ms
+[197] label=1 pred=1 OK 20.2ms
+[198] label=2 pred=2 OK 20.0ms
+[199] label=2 pred=2 OK 20.9ms
+result: 169/200 correct, errors=0, accuracy=84.50%
+
+(base) C:\Users\Administrator\Vibration\pc\WRU_Bearing_Dataset>python pc_vibration_uart_batch.py --port COM10 --test_npz vib_test.npz --n 200 --shuffle
+[155] label=2 pred=2 OK 19.7ms
+[196] label=1 pred=1 OK 21.5ms
+[159] label=2 pred=2 OK 19.1ms
+[195] label=2 pred=2 OK 21.6ms
+[6] label=2 pred=2 OK 20.2ms
+[33] label=2 pred=2 OK 19.7ms
+[132] label=2 pred=2 OK 21.3ms
+[32] label=2 pred=2 OK 20.1ms
+[168] label=1 pred=2 NG 20.2ms
+[16] label=2 pred=2 OK 20.1ms
+[134] label=2 pred=2 OK 19.8ms
+[111] label=2 pred=2 OK 20.6ms
+[180] label=2 pred=2 OK 19.3ms
+[125] label=1 pred=1 OK 21.5ms
+[54] label=1 pred=1 OK 20.8ms
+[21] label=2 pred=1 NG 21.2ms
+[124] label=2 pred=2 OK 20.6ms
+[26] label=1 pred=1 OK 20.1ms
+[63] label=1 pred=2 NG 20.9ms
+[38] label=1 pred=1 OK 19.8ms
+[198] label=2 pred=2 OK 21.3ms
+[167] label=0 pred=0 OK 21.6ms
+[57] label=2 pred=2 OK 21.1ms
+[14] label=1 pred=2 NG 20.5ms
+[58] label=2 pred=2 OK 20.3ms
+[42] label=2 pred=2 OK 19.7ms
+[120] label=1 pred=2 NG 19.5ms
+[91] label=2 pred=1 NG 20.0ms
+[27] label=2 pred=2 OK 20.3ms
+[37] label=2 pred=1 NG 19.6ms
+[35] label=2 pred=2 OK 19.6ms
+[103] label=2 pred=2 OK 19.6ms
+[191] label=2 pred=2 OK 21.2ms
+[98] label=2 pred=2 OK 19.5ms
+[79] label=1 pred=2 NG 19.7ms
+[62] label=2 pred=2 OK 20.5ms
+[146] label=2 pred=2 OK 20.1ms
+[133] label=1 pred=1 OK 20.4ms
+[81] label=1 pred=2 NG 21.2ms
+[76] label=2 pred=2 OK 20.9ms
+[47] label=2 pred=2 OK 20.3ms
+[102] label=2 pred=2 OK 21.4ms
+[55] label=2 pred=2 OK 21.5ms
+[36] label=1 pred=1 OK 20.1ms
+[190] label=2 pred=2 OK 20.5ms
+[18] label=2 pred=1 NG 20.2ms
+[107] label=1 pred=1 OK 19.4ms
+[83] label=2 pred=2 OK 21.0ms
+[12] label=2 pred=2 OK 20.9ms
+[49] label=2 pred=2 OK 21.3ms
+[5] label=2 pred=2 OK 19.1ms
+[40] label=1 pred=1 OK 20.7ms
+[75] label=2 pred=2 OK 20.1ms
+[11] label=2 pred=1 NG 21.5ms
+[115] label=2 pred=2 OK 19.9ms
+[52] label=2 pred=2 OK 19.8ms
+[126] label=1 pred=1 OK 21.2ms
+[114] label=2 pred=1 NG 20.0ms
+[150] label=1 pred=2 NG 20.3ms
+[117] label=1 pred=1 OK 19.7ms
+[193] label=2 pred=2 OK 20.0ms
+[118] label=2 pred=2 OK 20.1ms
+[189] label=2 pred=2 OK 22.2ms
+[77] label=2 pred=2 OK 19.5ms
+[90] label=2 pred=2 OK 19.6ms
+[123] label=2 pred=2 OK 19.8ms
+[87] label=2 pred=2 OK 20.7ms
+[129] label=2 pred=2 OK 21.2ms
+[43] label=1 pred=2 NG 20.2ms
+[3] label=2 pred=2 OK 19.4ms
+[56] label=2 pred=1 NG 20.8ms
+[137] label=0 pred=0 OK 20.0ms
+[145] label=2 pred=2 OK 19.7ms
+[104] label=2 pred=2 OK 19.6ms
+[157] label=0 pred=0 OK 19.3ms
+[4] label=2 pred=2 OK 20.3ms
+[194] label=2 pred=2 OK 21.1ms
+[2] label=2 pred=1 NG 21.1ms
+[141] label=2 pred=1 NG 20.0ms
+[187] label=2 pred=2 OK 20.9ms
+[23] label=2 pred=2 OK 21.3ms
+[186] label=2 pred=1 NG 20.2ms
+[85] label=1 pred=1 OK 20.4ms
+[171] label=1 pred=1 OK 20.5ms
+[163] label=1 pred=1 OK 20.6ms
+[30] label=1 pred=1 OK 19.7ms
+[149] label=2 pred=2 OK 19.0ms
+[164] label=0 pred=0 OK 20.5ms
+[25] label=2 pred=1 NG 19.6ms
+[69] label=2 pred=2 OK 20.2ms
+[110] label=1 pred=2 NG 20.2ms
+[10] label=2 pred=2 OK 21.6ms
+[65] label=1 pred=1 OK 19.7ms
+[66] label=2 pred=2 OK 20.3ms
+[68] label=2 pred=2 OK 21.0ms
+[39] label=2 pred=2 OK 20.3ms
+[34] label=2 pred=2 OK 19.7ms
+[94] label=2 pred=2 OK 20.6ms
+[7] label=2 pred=2 OK 20.6ms
+[71] label=2 pred=2 OK 20.1ms
+[170] label=2 pred=1 NG 19.5ms
+[95] label=1 pred=1 OK 20.5ms
+[73] label=2 pred=2 OK 19.9ms
+[108] label=0 pred=0 OK 20.1ms
+[70] label=2 pred=2 OK 20.2ms
+[166] label=2 pred=2 OK 20.5ms
+[178] label=1 pred=1 OK 20.9ms
+[184] label=2 pred=2 OK 20.4ms
+[46] label=2 pred=2 OK 20.2ms
+[101] label=2 pred=1 NG 20.5ms
+[197] label=1 pred=1 OK 20.7ms
+[177] label=2 pred=2 OK 19.4ms
+[45] label=2 pred=2 OK 19.3ms
+[127] label=1 pred=1 OK 20.2ms
+[99] label=2 pred=2 OK 19.6ms
+[13] label=2 pred=2 OK 21.6ms
+[156] label=2 pred=2 OK 20.4ms
+[74] label=1 pred=1 OK 20.5ms
+[41] label=2 pred=2 OK 19.5ms
+[28] label=2 pred=2 OK 20.5ms
+[100] label=1 pred=1 OK 20.5ms
+[22] label=2 pred=1 NG 20.5ms
+[106] label=2 pred=2 OK 20.5ms
+[116] label=2 pred=2 OK 20.9ms
+[60] label=2 pred=2 OK 20.2ms
+[122] label=2 pred=2 OK 20.2ms
+[138] label=1 pred=2 NG 19.6ms
+[154] label=1 pred=1 OK 20.6ms
+[119] label=0 pred=0 OK 20.9ms
+[20] label=2 pred=2 OK 18.9ms
+[185] label=2 pred=2 OK 20.3ms
+[140] label=1 pred=1 OK 20.7ms
+[188] label=2 pred=2 OK 21.9ms
+[88] label=2 pred=2 OK 20.4ms
+[84] label=1 pred=1 OK 19.6ms
+[172] label=1 pred=2 NG 21.2ms
+[182] label=1 pred=1 OK 19.9ms
+[44] label=2 pred=2 OK 21.3ms
+[92] label=0 pred=0 OK 19.5ms
+[176] label=1 pred=1 OK 20.3ms
+[72] label=2 pred=2 OK 20.1ms
+[64] label=1 pred=2 NG 19.6ms
+[67] label=2 pred=2 OK 20.0ms
+[109] label=2 pred=2 OK 20.3ms
+[112] label=2 pred=2 OK 20.6ms
+[135] label=1 pred=1 OK 19.6ms
+[113] label=2 pred=2 OK 20.1ms
+[53] label=0 pred=0 OK 20.4ms
+[89] label=2 pred=2 OK 20.8ms
+[61] label=1 pred=1 OK 21.8ms
+[1] label=2 pred=2 OK 21.3ms
+[142] label=1 pred=2 NG 20.3ms
+[128] label=1 pred=2 NG 21.7ms
+[143] label=1 pred=1 OK 19.3ms
+[162] label=1 pred=1 OK 19.8ms
+[153] label=2 pred=2 OK 21.2ms
+[179] label=2 pred=2 OK 20.7ms
+[93] label=0 pred=0 OK 20.0ms
+[31] label=2 pred=2 OK 20.2ms
+[48] label=2 pred=2 OK 18.7ms
+[173] label=1 pred=1 OK 20.7ms
+[51] label=2 pred=2 OK 21.0ms
+[130] label=1 pred=1 OK 20.9ms
+[59] label=2 pred=2 OK 20.7ms
+[15] label=2 pred=2 OK 21.1ms
+[105] label=1 pred=1 OK 20.0ms
+[80] label=2 pred=2 OK 20.8ms
+[0] label=2 pred=2 OK 20.1ms
+[9] label=2 pred=2 OK 19.3ms
+[147] label=1 pred=1 OK 21.4ms
+[131] label=2 pred=2 OK 20.3ms
+[199] label=2 pred=2 OK 19.7ms
+[29] label=2 pred=2 OK 20.2ms
+[152] label=2 pred=2 OK 21.8ms
+[78] label=1 pred=1 OK 19.4ms
+[121] label=1 pred=1 OK 20.8ms
+[8] label=2 pred=2 OK 19.6ms
+[139] label=2 pred=2 OK 20.3ms
+[175] label=2 pred=2 OK 20.0ms
+[151] label=1 pred=1 OK 20.0ms
+[158] label=2 pred=2 OK 20.3ms
+[50] label=1 pred=1 OK 20.8ms
+[86] label=2 pred=2 OK 20.2ms
+[82] label=2 pred=1 NG 19.5ms
+[144] label=2 pred=2 OK 19.8ms
+[160] label=0 pred=0 OK 21.1ms
+[17] label=1 pred=1 OK 20.7ms
+[169] label=2 pred=2 OK 21.7ms
+[161] label=2 pred=2 OK 20.6ms
+[148] label=2 pred=2 OK 20.4ms
+[136] label=1 pred=1 OK 20.2ms
+[97] label=1 pred=1 OK 19.6ms
+[192] label=1 pred=2 NG 20.4ms
+[181] label=1 pred=1 OK 19.7ms
+[183] label=0 pred=0 OK 21.0ms
+[24] label=2 pred=2 OK 19.8ms
+[19] label=2 pred=2 OK 20.0ms
+[165] label=2 pred=2 OK 19.9ms
+[174] label=1 pred=1 OK 20.7ms
+[96] label=1 pred=2 NG 20.5ms
+result: 169/200 correct, errors=0, accuracy=84.50%
+```
 
 
 
