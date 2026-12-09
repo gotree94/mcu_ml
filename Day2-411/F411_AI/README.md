@@ -136,7 +136,7 @@ void MX_X_CUBE_AI_Process(void)
 
 ## 5. PC 코드 (전송/결과 표시)
 
-파일: `D:\github\mcu_ml\Day2-411\realtime_demo\pc\pc_mnist_uart.py`
+파일: `pc_mnist_uart.py`
 
 핵심 동작:
 - MNIST 테스트 샘플 또는 이미지 파일을 28x28 grayscale로 준비
@@ -147,9 +147,9 @@ void MX_X_CUBE_AI_Process(void)
 명령 예시:
 ```bat
 pip install pyserial pillow numpy tensorflow
-python D:\github\mcu_ml\Day2-411\realtime_demo\pc\pc_mnist_uart.py --port COM10 --random --show
-python D:\github\mcu_ml\Day2-411\realtime_demo\pc\pc_mnist_uart.py --port COM10 --index 123
-python D:\github\mcu_ml\Day2-411\realtime_demo\pc\pc_mnist_uart.py --port COM10 --image mydigit.png --show --invert
+python pc_mnist_uart.py --port COM10 --random --show
+python pc_mnist_uart.py --port COM10 --index 123
+python pc_mnist_uart.py --port COM10 --image mydigit.png --show --invert
 ```
 
 ## 6. 실행 절차
