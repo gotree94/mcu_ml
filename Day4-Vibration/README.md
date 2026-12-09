@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # Day4: 진동 데이터 기반 예지보전(PdM) TinyML (NUCLEO-F411RE + X-CUBE-AI)
 
 ## 0. 산업계 예지보전(PdM) 관점
@@ -1132,4 +1131,4 @@ label: 2  OK
 - 평균 제거(DC offset), 정규화, 학습 시와 동일한 스케일/양자화 적용
 - 특징 추가가 필요하면 FFT/RMS/crest factor를 PC에서 비교 후 TinyML 모델 확장
 - 현장에서는 온도/회전속도(RPM)와 함께 멀티센서 예지보전으로 확장
->>>>>>> 0036160eb22d8e0a6358a6479adf738273167faf
+
