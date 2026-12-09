@@ -203,7 +203,7 @@ v0,v1,...,v255,label
 ```
 실행:
 ```bat
-python make_vibration_dataset.py --source csv --csv "C:\path\vibration_windows.csv" --out_dir .
+python make_vibration_dataset.py --source csv --csv "vibration_windows.csv" --out_dir .
 python train_vibration_tflite.py --data_dir . --out_dir .
 ```
 주의: 샘플레이트/윈도우 길이/축/정규화가 학습과 MCU 입력(256, int8 quantize)과 같아야 함.
