@@ -977,3 +977,106 @@ pred : 7 (score~0.996)  pc_roundtrip=4.6ms
 - 버튼(B1) 눌렀을 때만 1회 추론
 - 결과를 LCD/OLED로 표시
 - Validation(ai_runner)용 프로젝트와 실시간 데모용 프로젝트를 분리 운영
+
+
+## 11. `app_x-cube-ai.c` 원본 대비 수정 내역 (CubeMX 생성본 -> 실시간 추론)
+
+이 섹션은 `F411_AI`를 실시간 UART 추론용으로 만들 때, CubeMX/X-CUBE-AI가 생성한 `app_x-cube-ai.c`를 **어떤 이유로 어떻게 바꿨는지** 정리한 것이다. (위의 4.2/4.5와 같은 내용이 일부 겹치지만, 원본 대비 관점으로 추가 기록)
+
+### 11.1 원본(생성본) 상태
+- `F411_AI.ioc` 기준 X-CUBE-AI Device Application이 `Validation`으로 생성됨.
+- 생성된 `app_x-cube-ai.c` 특징:
+  - `#include "bsp_ai.h"`, `#include "aiValidation.h"`
+  - `DEF_DATA_IN` / `DEF_DATA_OUT` 매크로 사용
+  - `MX_X_CUBE_AI_Init()`에서 `MX_UARTx_Init(); aiValidationInit();`
+  - `MX_X_CUBE_AI_Process()`에서 `aiValidationProcess();`
+- 이 구조는 ST ai_runner/Validation 프로토콜(바이너리)용이다. 즉, PC가 보내는 데이터 형식/순서가 정해져 있고, 우리가 만든 `pc_mnist_uart.py`의 단순 프레임(`0xAA55 + 784 int8`)과 다르다.
+
+### 11.2 왜 수정했는가
+| 문제/목표 | 원본 상태 | 수정 이유 |
+|---|---|---|
+| PC 커스텀 스크립트와 통신 | Validation 바이너리 프로토콜 | `pc_mnist_uart.py`가 보내는 `AA55+784B` 프레임을 직접 받으려면 프로토콜이 맞아야 함. 불일치 시 `������` 같은 깨진 응답/무응답 발생 |
+| 실시간 1장 추론 | Validation 배치/프로토콜 중심 | 버튼/카메라/PC 이미지 1장을 바로 추론하는 단순 루프가 필요 |
+| UART 충돌 방지 | 배너 printf/Validation 출력 가능 | USART2는 데이터 채널로만 사용해야 프레임이 깨지지 않음 |
+| 연결 타이밍 확인 | 상태 표시 없음 | 포트 open/DTR 토글 후 언제 보내야 하는지 보이도록 LD2 Ready/Busy 표시 필요 |
+| 재동기 | 고정 프로토콜 파서 | 리셋/노이즈/부분 수신 시 바이트 스트림이 어긋날 수 있어 `0xAA 0x55` 재동기 필요 |
+
+### 11.3 무엇을 어떻게 수정했는가
+
+#### A. 헤더/의존성
+- 제거/미사용: `bsp_ai.h`, `aiValidation.h` 중심 구조
+- 추가:
+  - `#include "network.h"`
+  - `#include "network_data.h"`
+  - `extern UART_HandleTypeDef huart2;`
+- 이유: Validation 엔진 대신 생성된 네트워크 C API(`ai_network_*`)를 직접 호출하기 위해.
+
+#### B. 입출력 버퍼/핸들
+- 원본: `DEF_DATA_IN` / `DEF_DATA_OUT`
+- 변경:
+  - 입력 버퍼 `ai_i8 data_in_1[AI_NETWORK_IN_1_SIZE_BYTES]` (784B, int8)
+  - 출력 버퍼 `ai_i8 data_out_1[AI_NETWORK_OUT_1_SIZE_BYTES]` (10B, int8)
+  - `static ai_handle network = AI_HANDLE_NULL;`
+- 이유: MNIST int8 모델의 실제 입출력 크기에 맞는 버퍼를 명시하고, 추론 호출에 사용할 네트워크 핸들을 보관.
+
+#### C. 초기화 함수 (`MX_X_CUBE_AI_Init`)
+- 원본:
+  ```c
+  MX_UARTx_Init();
+  aiValidationInit();
+  ```
+- 변경:
+  ```c
+  int ok = ai_boostrap(data_activations0);
+  HAL_GPIO_WritePin(LD2_GPIO_Port, LD2_Pin, ok == 0 ? GPIO_PIN_SET : GPIO_PIN_RESET);
+  ```
+- 이유:
+  - `MX_USART2_UART_Init()`는 `main.c`에서 이미 수행하므로 중복 초기화/링크 충돌 가능성을 피함.
+  - Validation 대신 네트워크 생성/초기화(`ai_network_create_and_init`)를 수행.
+  - 부팅 배너 printf를 없애고 LD2 ON으로 Ready를 표시해 UART 오염을 방지.
+
+#### D. 처리 함수 (`MX_X_CUBE_AI_Process`)
+- 원본:
+  ```c
+  aiValidationProcess();
+  ```
+- 변경:
+  ```c
+  acquire_and_process_data() -> ai_run() -> post_process()
+  ```
+- 이유: Validation 프로토콜 상태머신 대신, “프레임 1개 수신 -> 1회 추론 -> 1줄 응답”의 단순 실시간 루프로 바꾸기 위해.
+
+#### E. UART 수신/동기화 (`acquire_and_process_data`)
+- 추가 로직:
+  - 1바이트씩 읽어 `0xAA 0x55` 헤더를 슬라이딩 방식으로 탐색
+  - 헤더 확인 후 784바이트 payload 수신
+  - 수신 시작 시 LD2 OFF(Busy), 타임아웃 시 `E,timeout` 후 LD2 ON
+- 이유:
+  - ST-LINK VCP open 시 리셋/쓰레기 바이트가 섞여도 재동기 가능.
+  - 고정 길이(784B)라 단순하고 빠름.
+
+#### F. 추론/응답 (`ai_run`, `post_process`)
+- `ai_run()`:
+  - `ai_network_run(network, ai_input, ai_output)` 호출
+  - 오류 시 `ai_network_get_error()` 확인
+- `post_process()`:
+  - 출력 10개(int8) 중 최대값 인덱스를 digit으로 선택
+  - 점수는 참고용으로 `((q + 128) * 0.00390625) * 1000` 형태의 근사값(`score_x1000`) 계산
+  - UART로 `R,<digit>,<score_x1000>\r\n` 전송 후 LD2 ON
+- 이유:
+  - PC가 읽기 쉬운 텍스트 응답으로 결과를 즉시 확인.
+  - 출력은 quantized int8이므로 완전한 softmax 확률은 아니고, 데모용 참고 점수로 표시.
+
+### 11.4 수정 후 동작 요약
+1. 보드 부팅 -> `MX_USART2_UART_Init()` -> `MX_X_CUBE_AI_Init()`(모델 init, LD2 ON)
+2. PC가 `0xAA55 + 784B int8` 전송
+3. MCU가 헤더 동기화 후 784B 수신
+4. `ai_network_run()` 1회 실행
+5. 최대 출력 클래스와 점수를 `R,<digit>,<score_x1000>`로 응답
+6. LD2 ON 복귀, 다음 프레임 대기
+
+### 11.5 적용 시 주의 (재생성/유지보수)
+- CubeMX에서 X-CUBE-AI 코드 재생성 시 `app_x-cube-ai.c`가 다시 Validation 템플릿으로 덮어써질 수 있다.
+- 덮어써진 경우 증상: `pc_mnist_uart.py` 응답이 `������` 또는 무응답.
+- 빠른 복구: `D:\github\mcu_ml\Day2-411\realtime_demo\board\app_x-cube-ai.c`를 `...\F411_AI\X-CUBE-AI\App\app_x-cube-ai.c`에 덮어쓰기 후 재빌드.
+- `main.c`도 재생성되면 `MX_USART2_UART_Init()` 호출 위치/유무를 다시 확인한다.
