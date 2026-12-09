@@ -42,7 +42,7 @@ python train_ppg_tflite.py --data_dir . --out_dir .
 python make_validation_data.py --tflite ppg_int8.tflite --test_npz ppg_test.npz --out validation_ppg_int8.npz
 ```
 
-```
+```bat
 (base) C:\Users\Administrator\PPG\pc>python make_ppg_dataset.py --source synthetic --out_dir .
 saved: ppg_train.npz ppg_test.npz
 train: (2880, 200, 1) (2880,) test: (720, 200, 1) (720,)
@@ -209,9 +209,7 @@ python train_ppg_tflite.py --data_dir . --out_dir .
 ## 5. STM32 적용 (F411_AI 프로젝트 재사용)
 1. CubeMX에서 F411_AI(또는 새 프로젝트)에 X-CUBE-AI 추가, 모델=`ppg_int8.tflite` 로드/Analyze.
 
-```
-
-
+```bat
 Analyzing model 
 C:/Users/Administrator/STM32Cube/Repository//Packs/STMicroelectronics/X-CUBE-AI/10.2.1/Utilities/windows/stedgeai.exe analyze --target stm32f4 --name network -m C:/Users/Administrator/PPG/pc/ppg_int8.tflite --compression none --verbosity 1 --workspace C:/Users/ADMINI~1/AppData/Local/Temp/mxAI_workspace323034154747009974204415040173079 --output C:/Users/Administrator/.stm32cubemx/network_output 
 ST Edge AI Core v2.2.0-20266 2adc00962 
@@ -386,7 +384,6 @@ Analyze complete on AI model
 * 원본
 
 ```c
-
 /**
   ******************************************************************************
   * @file    app_x-cube-ai.c
@@ -873,7 +870,7 @@ python pc_ppg_uart.py --port COM10 --test_npz ppg_test.npz --random --show
 ```
 MCU 응답: `R,<class>,<score_x1000>\r\n`
 
-```
+```bat
 (base) C:\Users\Administrator\PPG\pc>python pc_ppg_uart.py --port COM10 --test_npz ppg_test.npz --random --show
 
 
@@ -919,7 +916,7 @@ python pc_ppg_uart.py --port COM10 --test_npz ppg_test.npz --random --show
 - `--index`로 특정 샘플 재현
 - `--random`으로 무작위 샘플 확인
 
-```
+```bat
 (base) C:\Users\Administrator\PPG\pc>python pc_ppg_uart.py --port COM10 --test_npz ppg_test.npz --index 0 --show
 
   **                   ***                   ***                    *
@@ -990,7 +987,7 @@ python pc_ppg_uart_batch.py --port COM10 --test_npz ppg_test.npz --start 100 --n
 result: 98/100 correct, errors=0, accuracy=98.00%
 ```
 
-```
+```bat
 (base) C:\Users\Administrator\PPG\pc>python pc_ppg_uart_batch.py --port COM10 --test_npz ppg_test.npz --n 100
 [0] label=1 pred=1 OK 17.1ms
 [1] label=1 pred=1 OK 16.9ms
@@ -1409,7 +1406,7 @@ python train_ppg_tflite.py --data_dir . --out_dir .
 ```
 - 데이터/모델이 바뀌면 7장 절차대로 TFLite 재생성/재플래시 후 배치 테스트.
 
-```
+```bat
 (base) C:\Users\Administrator\PPG\pc>python make_ppg_dataset.py --source synthetic --out_dir . --n_per_class 5000
 saved: ppg_train.npz ppg_test.npz
 train: (12000, 200, 1) (12000,) test: (3000, 200, 1) (3000,)
