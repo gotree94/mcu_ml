@@ -4,6 +4,16 @@
 * https://dev.st.com/edge-ai-docs/general/latest/en/index.html
 * https://www.st.com/content/st_com/en/st-edge-ai-suite/tools.html
  
+* https://www.st.com/en/development-tools/stedgeai-mf.html#section-get-software-table
+* https://www.st.com/en/development-tools/stedgeai-mb.html#section-get-software-table
+* https://www.st.com/en/development-tools/stedgeai-core.html
+* https://www.st.com/en/development-tools/stedgeai-cubeai.html
+* https://stm32ai.st.com/download-nanoedgeai/
+* https://www.st.com/en/development-tools/stellarstudioai.html?rt=db&id=DB5102
+* https://www.st.com/en/embedded-software/x-linux-ai.html#get-software
+* https://handposturetof.st.com/?code=f1b25f7d-6ea9-4f61-801a-2a91c65a2eeb
+
+
 
 ![](001.png) <br>
 ![](002.png) <br>
