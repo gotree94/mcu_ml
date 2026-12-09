@@ -61,7 +61,33 @@ int main(void)
 - 따라서 `pc_mnist_uart.py`를 쓰려면 `app_x-cube-ai.c`가 Validation이 아니라 아래 실시간 추론 코드여야 한다.
 - CubeMX 재생성 시 `app_x-cube-ai.c`가 Validation 코드로 덮어써질 수 있으므로 다시 교체/복구해야 한다.
 
-### 4.2 UART 프로토콜
+### 4.2 `app_x-cube-ai.c`에서 수정/교체할 부분
+
+CubeMX가 X-CUBE-AI Application을 `Validation`으로 생성하면 `app_x-cube-ai.c`는 `aiValidationInit()/aiValidationProcess()` 기반(바이너리 프로토콜)으로 만들어진다. `pc_mnist_uart.py`(커스텀 UART 프로토콜)를 쓰려면 아래처럼 바꿔야 한다. 가장 안전한 방법은 `D:\github\mcu_ml\Day2-411\realtime_demo\board\app_x-cube-ai.c`를 통째로 복사하는 것이다.
+
+| 위치 | CubeMX Validation 기본 | 실시간 추론용으로 변경 |
+|---|---|---|
+| include | `bsp_ai.h`, `aiValidation.h`, `DEF_DATA_IN/OUT` 매크로 중심 | `network.h`, `network_data.h`, `extern UART_HandleTypeDef huart2;` 추가 |
+| IO 버퍼 | `DEF_DATA_IN` / `DEF_DATA_OUT` | `AI_NETWORK_IN/OUT_*` 크기로 `data_in_1/data_out_1` 직접 선언 (`int8 784B / 10B`) |
+| 네트워크 핸들 | Validation 내부가 관리 | `static ai_handle network = AI_HANDLE_NULL;` + `ai_network_create_and_init/inputs_get/outputs_get/run/get_error` 사용 |
+| `MX_X_CUBE_AI_Init()` | `MX_UARTx_Init(); aiValidationInit();` | `ai_boostrap()` 호출 + LD2 ON(Ready) 표시. (`MX_UARTx_Init()`는 main에서 USART2 이미 초기화했으면 중복 호출 금지) |
+| `MX_X_CUBE_AI_Process()` | `aiValidationProcess();` | `acquire_and_process_data()` -> `ai_run()` -> `post_process()` 순서로 1프레임 처리 |
+| 입력 수신 | (Validation 내부) | UART에서 `0xAA 0x55` 헤더를 **1바이트 슬라이딩 동기화** 후 784바이트 payload 수신 |
+| 결과 송신 | (Validation 내부) | `R,<digit>,<score_x1000>\r\n` 전송, 오류 시 `E,timeout`/`E,infer` |
+| 상태 표시 | 없음 | LD2 ON=Ready, OFF=Busy (`HAL_GPIO_WritePin(LD2_GPIO_Port, LD2_Pin, ...)`) |
+| UART 출력 | 배너/printf 가능 | 바이너리/텍스트 프로토콜 혼선 방지를 위해 배너 `printf` 제거 |
+
+빠른 적용(권장):
+1. `D:\github\mcu_ml\Day2-411\realtime_demo\board\app_x-cube-ai.c`를 `...\F411_AI\X-CUBE-AI\App\app_x-cube-ai.c`에 덮어쓴다.
+2. `main.c`에 `MX_USART2_UART_Init();`가 `MX_X_CUBE_AI_Init();`보다 먼저 있는지 확인한다.
+3. 빌드/플래시 후 LD2 ON(Ready) 확인.
+
+직접 수정할 때 검색할 문자열(CubeMX 생성본 기준):
+- `#include "aiValidation.h"` / `#include "bsp_ai.h"` / `DEF_DATA_IN` / `DEF_DATA_OUT`
+- `MX_UARTx_Init();` , `aiValidationInit();` , `aiValidationProcess();`
+- 위 항목들을 제거/교체하고, `network.h`/`network_data.h` 기반의 `ai_network_*` + UART 수신/응답 코드로 바꾼다.
+
+### 4.3 UART 프로토콜
 - PC -> MCU: `0xAA 0x55` + `784 bytes int8` (28x28, row-major, 양자화 완료 데이터)
 - MCU -> PC: `R,<digit>,<score_x1000>\r\n`
 - MCU -> PC(오류): `E,timeout\r\n`, `E,infer\r\n`
@@ -69,7 +95,7 @@ int main(void)
   - ON: Ready (입력 프레임 대기)
   - OFF: Busy (프레임 수신/추론/응답 처리 중)
 
-### 4.3 입력 양자화 (모델과 동일해야 함)
+### 4.4 입력 양자화 (모델과 동일해야 함)
 PC에서 이미지 픽셀(0~255)을 아래 식으로 int8로 변환:
 ```python
 SCALE = 0.003921568859368563  # 1/255
@@ -77,7 +103,7 @@ ZP = -128
 q = round((pixel/255.0) / SCALE + ZP)  # clamp to [-128,127]
 ```
 
-### 4.4 보드 핵심 코드
+### 4.5 보드 핵심 코드
 ```c
 static int acquire_and_process_data(ai_i8* data[])
 {
@@ -136,7 +162,7 @@ void MX_X_CUBE_AI_Process(void)
 
 ## 5. PC 코드 (전송/결과 표시)
 
-파일: `pc_mnist_uart.py`
+파일: `D:\github\mcu_ml\Day2-411\realtime_demo\pc\pc_mnist_uart.py`
 
 핵심 동작:
 - MNIST 테스트 샘플 또는 이미지 파일을 28x28 grayscale로 준비
@@ -147,9 +173,9 @@ void MX_X_CUBE_AI_Process(void)
 명령 예시:
 ```bat
 pip install pyserial pillow numpy tensorflow
-python pc_mnist_uart.py --port COM10 --random --show
-python pc_mnist_uart.py --port COM10 --index 123
-python pc_mnist_uart.py --port COM10 --image mydigit.png --show --invert
+python D:\github\mcu_ml\Day2-411\realtime_demo\pc\pc_mnist_uart.py --port COM10 --random --show
+python D:\github\mcu_ml\Day2-411\realtime_demo\pc\pc_mnist_uart.py --port COM10 --index 123
+python D:\github\mcu_ml\Day2-411\realtime_demo\pc\pc_mnist_uart.py --port COM10 --image mydigit.png --show --invert
 ```
 
 ## 6. 실행 절차
@@ -159,150 +185,8 @@ python pc_mnist_uart.py --port COM10 --image mydigit.png --show --invert
 4. 같은 명령을 반복 실행해 연속 추론 확인(리셋 불필요).
 
 ## 7. 실제 성공 로그 (최종)
-
-* pc_mnist_uart.py
-
-```python
-#!/usr/bin/env python3
-"""
-Send one MNIST image to STM32 NUCLEO-F411RE (X-CUBE-AI) over UART and print prediction.
-
-Protocol:
-  PC  -> MCU: 0xAA 0x55 + 784 bytes int8 (28x28, row-major)
-  MCU -> PC:  R,<digit>,<score_x1000>\r\n
-
-Usage examples:
-  python pc_mnist_uart.py --port COM5 --random
-  python pc_mnist_uart.py --port COM5 --index 7
-  python pc_mnist_uart.py --port COM5 --image mydigit.png
-  python pc_mnist_uart.py --port COM5 --image mydigit.png --show
-
-Notes:
-- Image is resized to 28x28 grayscale, normalized to [0,1], then quantized with
-  the same params as mnist_int8_quantized.tflite (scale=1/255, zero_point=-128).
-- For best results use a white digit on black background (MNIST style).
-"""
-import argparse
-import struct
-import sys
-import time
-
-import numpy as np
-
-try:
-    import serial
-except Exception:
-    print("pyserial is required: pip install pyserial", file=sys.stderr)
-    raise
-
-SCALE = 0.003921568859368563
-ZERO_POINT = -128
-
-
-def quantize_u8_to_int8(img_u8: np.ndarray) -> np.ndarray:
-    x = img_u8.astype(np.float32) / 255.0
-    q = np.round(x / SCALE + ZERO_POINT)
-    return np.clip(q, -128, 127).astype(np.int8)
-
-
-def load_from_mnist(index: int | None, random: bool) -> tuple[np.ndarray, int | None]:
-    from tensorflow.keras.datasets import mnist
-    (_, _), (x_test, y_test) = mnist.load_data()
-    if random or index is None:
-        idx = int(np.random.randint(0, len(x_test)))
-    else:
-        idx = int(index)
-    return x_test[idx], int(y_test[idx])
-
-
-def load_from_image(path: str, invert: bool) -> np.ndarray:
-    from PIL import Image, ImageOps
-    img = Image.open(path).convert("L")
-    if invert:
-        img = ImageOps.invert(img)
-    img = img.resize((28, 28), Image.LANCZOS)
-    return np.array(img, dtype=np.uint8)
-
-
-def show_ascii(img_u8: np.ndarray) -> None:
-    chars = " .:-=+*#%@"
-    for row in img_u8:
-        print("".join(chars[min(9, int(p) * 10 // 256)] for p in row))
-
-
-def main() -> int:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--port", required=True, help="COM port, e.g. COM5")
-    ap.add_argument("--baud", type=int, default=115200)
-    ap.add_argument("--image", help="Path to image file (png/jpg/bmp)")
-    ap.add_argument("--index", type=int, help="MNIST test index (0-9999)")
-    ap.add_argument("--random", action="store_true", help="Pick random MNIST sample")
-    ap.add_argument("--invert", action="store_true", help="Invert image colors")
-    ap.add_argument("--show", action="store_true", help="Print ASCII preview")
-    ap.add_argument("--timeout", type=float, default=2.0)
-    args = ap.parse_args()
-
-    label = None
-    if args.image:
-        img = load_from_image(args.image, args.invert)
-        src = args.image
-    else:
-        img, label = load_from_mnist(args.index, args.random)
-        src = f"MNIST test idx (label={label})"
-
-    if args.show:
-        show_ascii(img)
-
-    payload = quantize_u8_to_int8(img).reshape(-1).tobytes()
-    assert len(payload) == 784
-    frame = b"\xAA\x55" + payload
-
-    ser = serial.Serial()
-    ser.port = args.port
-    ser.baudrate = args.baud
-    ser.timeout = args.timeout
-    ser.write_timeout = 2.0
-    # NUCLEO ST-LINK VCP toggles DTR/RTS on open which can reset MCU.
-    ser.dtr = False
-    ser.rts = False
-    ser.open()
-    try:
-        ser.reset_input_buffer()
-        ser.reset_output_buffer()
-        time.sleep(0.05)
-        ser.write(frame)
-        ser.flush()
-        t0 = time.time()
-        line = ser.readline().decode(errors="replace").strip()
-        dt = (time.time() - t0) * 1000
-    finally:
-        ser.close()
-
-    print(f"source: {src}")
-    if line.startswith("R,"):
-        parts = line.split(",")
-        if len(parts) >= 3:
-            digit = parts[1]
-            score = int(parts[2]) / 1000.0
-            print(f"pred : {digit} (score~{score:.3f})  pc_roundtrip={dt:.1f}ms")
-            if label is not None:
-                print(f"label: {label}  {'OK' if str(label)==digit else 'MISMATCH'}")
-        else:
-            print(f"resp : {line}")
-    else:
-        print(f"resp : {line or '(no response)'}")
-    return 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())
-
-```
-
-
-
 ```text
-(base) python pc_mnist_uart.py --port COM10 --random --show
+(base) D:\github\mcu_ml\Day2-411\realtime_demo>python D:\github\mcu_ml\Day2-411\realtime_demo\pc\pc_mnist_uart.py --port COM10 --random --show
 ... (tensorflow oneDNN/MessageFactory 경고는 환경 경고, 동작과 무관) ...
 
 source: MNIST test idx (label=5)
@@ -328,11 +212,12 @@ label: 5  OK
 
 ## 9. 확인 체크리스트
 - [ ] `F411_AI`가 빌드/플래시됨
-- [ ] `main.c`에서 `MX_USART2_UART_Init()` 호출됨
-- [ ] `app_x-cube-ai.c`가 실시간 추론 버전(AA55 프로토콜)임
-- [ ] LD2 ON(Ready) 상태 확인 후 전송
+- [ ] `main.c`에서 `MX_USART2_UART_Init()` -> `MX_X_CUBE_AI_Init()` 순서로 호출됨
+- [ ] `app_x-cube-ai.c`가 실시간 추론 버전(AA55 프로토콜)임 (`aiValidation*` 호출이 남아있지 않음)
+- [ ] `app_x-cube-ai.c`에서 `huart2`/`network.h`/`network_data.h` 포함 및 `ai_network_*` API 사용
+- [ ] 부팅 배너 printf 제거됨, LD2 ON(Ready) 상태 확인 후 전송
 - [ ] PC 스크립트 포트 번호(COMx) 정확함
-- [ ] 이미지 전처리/양자화가 모델 scale/zp와 일치함
+- [ ] 이미지 전처리/양자화가 모델 scale/zp와 일치함 (`1/255`, zp=`-128`)
 
 ## 10. 확장 아이디어
 - OpenCV 카메라 프레임을 28x28로 전처리해 연속 추론
