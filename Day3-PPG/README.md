@@ -919,6 +919,59 @@ python pc_ppg_uart.py --port COM10 --test_npz ppg_test.npz --random --show
 - `--index`로 특정 샘플 재현
 - `--random`으로 무작위 샘플 확인
 
+```
+(base) C:\Users\Administrator\PPG\pc>python pc_ppg_uart.py --port COM10 --test_npz ppg_test.npz --index 0 --show
+
+  **                   ***                   ***                    *
+  ****                 ****                  ****                 ****
+ *****                ******* *             ******                ****
+************          ***********          ***********           *******  *
+************          ************         ************          ***********
+**************       **************        *************        **************
+**************       **************       ***************       ***************
+***************     ****************      ***************       ***************
+****************    *****************    *****************     ****************
+****************   *******************   *******************  ******************
+********************************************************************************
+source: ppg_test.npz[0] label=1 bytes=200
+pred : 1 (score~0.996)  pc_roundtrip=17.5ms
+label: 1  OK
+
+(base) C:\Users\Administrator\PPG\pc>python pc_ppg_uart.py --port COM10 --test_npz ppg_test.npz --index 1 --show
+
+**                                      **                 ***                 *
+***                 **                 ****                ****                *
+****               ****                ****               ******              **
+****               *****               *****              ******              **
+*****              *****              *********          ***********         ***
+*******           *********          ************        ***********         ***
+**********        ************       *************      **************       ***
+***********      **************      **************     ***************     ****
+************    ***************     ***************** ******************   *****
+************   *****************   *********************************************
+********************************************************************************
+source: ppg_test.npz[1] label=1 bytes=200
+pred : 1 (score~0.996)  pc_roundtrip=17.8ms
+label: 1  OK
+
+(base) C:\Users\Administrator\PPG\pc>python pc_ppg_uart.py --port COM10 --test_npz ppg_test.npz --random --show
+                          *
+                        ******                                *****
+                       *********                            *********
+                     ***********                           **********
+                   **************                        *************
+                 *****************                     ****************
+           *** ********************              * *********************
+         ***************************          ***************************
+        ****************************         *****************************
+      *******************************      ********************************
+*    ***********************************  **********************************
+********************************************************************************
+source: ppg_test.npz[2328] label=0 bytes=200
+pred : 0 (score~0.996)  pc_roundtrip=17.0ms
+label: 0  OK
+```
+
 ### 8.2 여러 개 자동 테스트(배치, 권장)
 `pc/pc_ppg_uart_batch.py` 사용:
 ```bat
@@ -936,6 +989,418 @@ python pc_ppg_uart_batch.py --port COM10 --test_npz ppg_test.npz --start 100 --n
 ...
 result: 98/100 correct, errors=0, accuracy=98.00%
 ```
+
+```
+(base) C:\Users\Administrator\PPG\pc>python pc_ppg_uart_batch.py --port COM10 --test_npz ppg_test.npz --n 100
+[0] label=1 pred=1 OK 17.1ms
+[1] label=1 pred=1 OK 16.9ms
+[2] label=0 pred=0 OK 17.6ms
+[3] label=0 pred=0 OK 17.2ms
+[4] label=0 pred=0 OK 16.8ms
+[5] label=2 pred=2 OK 17.0ms
+[6] label=1 pred=1 OK 16.5ms
+[7] label=1 pred=1 OK 17.3ms
+[8] label=2 pred=2 OK 16.6ms
+[9] label=2 pred=2 OK 15.8ms
+[10] label=0 pred=0 OK 16.3ms
+[11] label=1 pred=1 OK 16.4ms
+[12] label=2 pred=2 OK 17.2ms
+[13] label=0 pred=0 OK 17.3ms
+[14] label=2 pred=2 OK 17.1ms
+[15] label=0 pred=0 OK 17.5ms
+[16] label=0 pred=0 OK 17.5ms
+[17] label=2 pred=2 OK 16.9ms
+[18] label=2 pred=2 OK 16.3ms
+[19] label=1 pred=1 OK 17.4ms
+[20] label=1 pred=1 OK 16.4ms
+[21] label=1 pred=1 OK 16.7ms
+[22] label=2 pred=2 OK 17.0ms
+[23] label=2 pred=2 OK 15.8ms
+[24] label=2 pred=2 OK 16.6ms
+[25] label=2 pred=2 OK 16.9ms
+[26] label=2 pred=2 OK 17.0ms
+[27] label=0 pred=0 OK 18.0ms
+[28] label=1 pred=1 OK 16.5ms
+[29] label=2 pred=2 OK 16.7ms
+[30] label=0 pred=0 OK 16.8ms
+[31] label=1 pred=1 OK 17.0ms
+[32] label=1 pred=1 OK 17.9ms
+[33] label=0 pred=0 OK 16.6ms
+[34] label=1 pred=1 OK 17.5ms
+[35] label=2 pred=2 OK 17.5ms
+[36] label=2 pred=2 OK 17.5ms
+[37] label=0 pred=0 OK 16.6ms
+[38] label=2 pred=2 OK 16.1ms
+[39] label=0 pred=0 OK 16.7ms
+[40] label=2 pred=2 OK 17.4ms
+[41] label=2 pred=2 OK 17.9ms
+[42] label=2 pred=2 OK 17.9ms
+[43] label=0 pred=0 OK 17.9ms
+[44] label=1 pred=1 OK 17.4ms
+[45] label=0 pred=0 OK 16.7ms
+[46] label=1 pred=1 OK 16.9ms
+[47] label=0 pred=0 OK 16.8ms
+[48] label=1 pred=1 OK 17.5ms
+[49] label=0 pred=0 OK 15.8ms
+[50] label=1 pred=1 OK 16.7ms
+[51] label=0 pred=0 OK 16.9ms
+[52] label=1 pred=1 OK 17.6ms
+[53] label=1 pred=1 OK 16.5ms
+[54] label=0 pred=0 OK 17.4ms
+[55] label=1 pred=1 OK 16.3ms
+[56] label=2 pred=2 OK 15.9ms
+[57] label=0 pred=0 OK 17.2ms
+[58] label=2 pred=2 OK 17.1ms
+[59] label=0 pred=0 OK 17.3ms
+[60] label=2 pred=2 OK 15.9ms
+[61] label=1 pred=1 OK 15.7ms
+[62] label=2 pred=2 OK 17.0ms
+[63] label=1 pred=1 OK 16.3ms
+[64] label=0 pred=0 OK 17.8ms
+[65] label=1 pred=1 OK 16.7ms
+[66] label=1 pred=1 OK 17.1ms
+[67] label=0 pred=0 OK 17.8ms
+[68] label=2 pred=2 OK 16.5ms
+[69] label=2 pred=2 OK 16.9ms
+[70] label=0 pred=0 OK 17.5ms
+[71] label=0 pred=0 OK 15.4ms
+[72] label=2 pred=2 OK 17.1ms
+[73] label=0 pred=0 OK 17.3ms
+[74] label=1 pred=1 OK 17.0ms
+[75] label=0 pred=0 OK 17.4ms
+[76] label=1 pred=1 OK 15.9ms
+[77] label=2 pred=2 OK 17.1ms
+[78] label=2 pred=2 OK 16.9ms
+[79] label=2 pred=2 OK 17.8ms
+[80] label=1 pred=1 OK 16.9ms
+[81] label=1 pred=1 OK 16.9ms
+[82] label=1 pred=1 OK 17.2ms
+[83] label=1 pred=1 OK 17.1ms
+[84] label=2 pred=2 OK 17.2ms
+[85] label=0 pred=0 OK 16.9ms
+[86] label=0 pred=0 OK 17.0ms
+[87] label=0 pred=0 OK 17.9ms
+[88] label=2 pred=2 OK 16.7ms
+[89] label=0 pred=0 OK 17.0ms
+[90] label=2 pred=2 OK 15.6ms
+[91] label=2 pred=2 OK 17.3ms
+[92] label=1 pred=1 OK 16.9ms
+[93] label=0 pred=0 OK 17.2ms
+[94] label=0 pred=0 OK 16.1ms
+[95] label=2 pred=2 OK 17.5ms
+[96] label=0 pred=0 OK 17.1ms
+[97] label=0 pred=0 OK 15.0ms
+[98] label=2 pred=2 OK 16.4ms
+[99] label=1 pred=1 OK 17.0ms
+result: 100/100 correct, errors=0, accuracy=100.00%
+
+(base) C:\Users\Administrator\PPG\pc>python pc_ppg_uart_batch.py --port COM10 --test_npz ppg_test.npz --n 100 --shuffle
+[95] label=2 pred=2 OK 16.2ms
+[21] label=1 pred=1 OK 17.5ms
+[38] label=2 pred=2 OK 16.6ms
+[51] label=0 pred=0 OK 16.8ms
+[28] label=1 pred=1 OK 16.7ms
+[36] label=2 pred=2 OK 17.2ms
+[96] label=0 pred=0 OK 16.6ms
+[2] label=0 pred=0 OK 16.6ms
+[82] label=1 pred=1 OK 16.7ms
+[91] label=2 pred=2 OK 16.8ms
+[76] label=1 pred=1 OK 16.3ms
+[37] label=0 pred=0 OK 16.9ms
+[59] label=0 pred=0 OK 16.7ms
+[79] label=2 pred=2 OK 16.1ms
+[89] label=0 pred=0 OK 17.5ms
+[85] label=0 pred=0 OK 17.2ms
+[29] label=2 pred=2 OK 17.1ms
+[23] label=2 pred=2 OK 17.2ms
+[16] label=0 pred=0 OK 16.8ms
+[78] label=2 pred=2 OK 17.4ms
+[24] label=2 pred=2 OK 16.6ms
+[0] label=1 pred=1 OK 16.6ms
+[80] label=1 pred=1 OK 17.0ms
+[81] label=1 pred=1 OK 16.4ms
+[74] label=1 pred=1 OK 17.9ms
+[50] label=1 pred=1 OK 16.9ms
+[20] label=1 pred=1 OK 17.1ms
+[32] label=1 pred=1 OK 17.7ms
+[34] label=1 pred=1 OK 17.0ms
+[69] label=2 pred=2 OK 18.1ms
+[94] label=0 pred=0 OK 17.1ms
+[33] label=0 pred=0 OK 17.5ms
+[9] label=2 pred=2 OK 17.3ms
+[14] label=2 pred=2 OK 16.8ms
+[44] label=1 pred=1 OK 17.3ms
+[57] label=0 pred=0 OK 17.0ms
+[72] label=2 pred=2 OK 17.3ms
+[15] label=0 pred=0 OK 16.8ms
+[55] label=1 pred=1 OK 17.9ms
+[3] label=0 pred=0 OK 16.9ms
+[66] label=1 pred=1 OK 17.0ms
+[18] label=2 pred=2 OK 17.1ms
+[42] label=2 pred=2 OK 17.2ms
+[27] label=0 pred=0 OK 16.7ms
+[98] label=2 pred=2 OK 17.5ms
+[48] label=1 pred=1 OK 16.6ms
+[86] label=0 pred=0 OK 17.3ms
+[53] label=1 pred=1 OK 17.6ms
+[58] label=2 pred=2 OK 16.9ms
+[67] label=0 pred=0 OK 16.7ms
+[25] label=2 pred=2 OK 17.9ms
+[12] label=2 pred=2 OK 16.9ms
+[64] label=0 pred=0 OK 17.2ms
+[47] label=0 pred=0 OK 16.4ms
+[93] label=0 pred=0 OK 18.1ms
+[6] label=1 pred=1 OK 17.0ms
+[8] label=2 pred=2 OK 17.9ms
+[92] label=1 pred=1 OK 16.7ms
+[45] label=0 pred=0 OK 16.8ms
+[60] label=2 pred=2 OK 17.4ms
+[17] label=2 pred=2 OK 16.8ms
+[87] label=0 pred=0 OK 15.6ms
+[97] label=0 pred=0 OK 16.0ms
+[46] label=1 pred=1 OK 15.9ms
+[65] label=1 pred=1 OK 16.5ms
+[99] label=1 pred=1 OK 16.7ms
+[31] label=1 pred=1 OK 17.0ms
+[4] label=0 pred=0 OK 17.1ms
+[11] label=1 pred=1 OK 17.0ms
+[71] label=0 pred=0 OK 17.2ms
+[19] label=1 pred=1 OK 17.5ms
+[56] label=2 pred=2 OK 16.8ms
+[88] label=2 pred=2 OK 17.1ms
+[49] label=0 pred=0 OK 15.9ms
+[54] label=0 pred=0 OK 17.7ms
+[35] label=2 pred=2 OK 18.6ms
+[77] label=2 pred=2 OK 16.9ms
+[52] label=1 pred=1 OK 16.9ms
+[30] label=0 pred=0 OK 17.1ms
+[39] label=0 pred=0 OK 17.1ms
+[75] label=0 pred=0 OK 16.6ms
+[63] label=1 pred=1 OK 17.2ms
+[7] label=1 pred=1 OK 17.2ms
+[13] label=0 pred=0 OK 17.0ms
+[61] label=1 pred=1 OK 18.2ms
+[73] label=0 pred=0 OK 17.4ms
+[10] label=0 pred=0 OK 17.9ms
+[70] label=0 pred=0 OK 18.5ms
+[5] label=2 pred=2 OK 16.3ms
+[84] label=2 pred=2 OK 17.5ms
+[90] label=2 pred=2 OK 16.4ms
+[62] label=2 pred=2 OK 17.6ms
+[43] label=0 pred=0 OK 16.8ms
+[83] label=1 pred=1 OK 15.6ms
+[68] label=2 pred=2 OK 16.7ms
+[26] label=2 pred=2 OK 17.1ms
+[41] label=2 pred=2 OK 17.3ms
+[22] label=2 pred=2 OK 17.2ms
+[1] label=1 pred=1 OK 17.0ms
+[40] label=2 pred=2 OK 16.5ms
+result: 100/100 correct, errors=0, accuracy=100.00%
+
+(base) C:\Users\Administrator\PPG\pc>python pc_ppg_uart_batch.py --port COM10 --test_npz ppg_test.npz --start 100 --n 200
+[100] label=1 pred=1 OK 17.1ms
+[101] label=0 pred=0 OK 15.6ms
+[102] label=1 pred=1 OK 17.0ms
+[103] label=0 pred=0 OK 16.9ms
+[104] label=2 pred=2 OK 16.9ms
+[105] label=2 pred=2 OK 16.7ms
+[106] label=0 pred=0 OK 17.5ms
+[107] label=0 pred=0 OK 16.5ms
+[108] label=0 pred=0 OK 16.4ms
+[109] label=1 pred=1 OK 17.5ms
+[110] label=0 pred=0 OK 17.1ms
+[111] label=0 pred=0 OK 17.2ms
+[112] label=1 pred=1 OK 17.1ms
+[113] label=1 pred=1 OK 15.5ms
+[114] label=1 pred=1 OK 17.2ms
+[115] label=2 pred=2 OK 17.7ms
+[116] label=2 pred=2 OK 17.4ms
+[117] label=0 pred=0 OK 16.9ms
+[118] label=0 pred=0 OK 16.8ms
+[119] label=2 pred=2 OK 17.1ms
+[120] label=1 pred=1 OK 15.6ms
+[121] label=2 pred=2 OK 16.7ms
+[122] label=0 pred=0 OK 17.8ms
+[123] label=2 pred=2 OK 17.0ms
+[124] label=2 pred=2 OK 17.9ms
+[125] label=1 pred=1 OK 17.5ms
+[126] label=0 pred=0 OK 17.2ms
+[127] label=1 pred=1 OK 16.9ms
+[128] label=2 pred=2 OK 15.8ms
+[129] label=1 pred=1 OK 17.0ms
+[130] label=2 pred=2 OK 16.9ms
+[131] label=0 pred=0 OK 16.1ms
+[132] label=1 pred=1 OK 16.9ms
+[133] label=0 pred=0 OK 17.0ms
+[134] label=1 pred=1 OK 17.0ms
+[135] label=0 pred=0 OK 18.2ms
+[136] label=1 pred=1 OK 17.2ms
+[137] label=1 pred=1 OK 16.2ms
+[138] label=2 pred=2 OK 16.4ms
+[139] label=1 pred=1 OK 17.9ms
+[140] label=1 pred=1 OK 17.2ms
+[141] label=2 pred=2 OK 15.7ms
+[142] label=2 pred=2 OK 17.0ms
+[143] label=2 pred=2 OK 15.7ms
+[144] label=1 pred=1 OK 15.7ms
+[145] label=1 pred=1 OK 17.1ms
+[146] label=2 pred=2 OK 17.2ms
+[147] label=1 pred=1 OK 17.1ms
+[148] label=0 pred=0 OK 16.7ms
+[149] label=1 pred=1 OK 17.1ms
+[150] label=2 pred=2 OK 16.3ms
+[151] label=2 pred=2 OK 16.5ms
+[152] label=2 pred=2 OK 16.3ms
+[153] label=2 pred=2 OK 16.3ms
+[154] label=2 pred=2 OK 17.2ms
+[155] label=2 pred=2 OK 17.2ms
+[156] label=1 pred=1 OK 18.3ms
+[157] label=2 pred=2 OK 16.6ms
+[158] label=1 pred=1 OK 15.6ms
+[159] label=0 pred=0 OK 17.1ms
+[160] label=0 pred=0 OK 16.9ms
+[161] label=2 pred=2 OK 18.0ms
+[162] label=1 pred=1 OK 17.3ms
+[163] label=2 pred=2 OK 17.4ms
+[164] label=1 pred=1 OK 16.6ms
+[165] label=1 pred=1 OK 16.5ms
+[166] label=0 pred=0 OK 17.8ms
+[167] label=2 pred=2 OK 17.0ms
+[168] label=2 pred=2 OK 16.7ms
+[169] label=1 pred=1 OK 17.0ms
+[170] label=2 pred=2 OK 17.1ms
+[171] label=2 pred=2 OK 18.3ms
+[172] label=2 pred=2 OK 16.8ms
+[173] label=2 pred=2 OK 17.5ms
+[174] label=0 pred=0 OK 17.2ms
+[175] label=2 pred=2 OK 17.2ms
+[176] label=1 pred=1 OK 16.9ms
+[177] label=2 pred=2 OK 16.8ms
+[178] label=1 pred=1 OK 17.0ms
+[179] label=1 pred=1 OK 16.8ms
+[180] label=0 pred=0 OK 16.9ms
+[181] label=1 pred=1 OK 17.2ms
+[182] label=2 pred=2 OK 16.9ms
+[183] label=1 pred=1 OK 17.7ms
+[184] label=0 pred=0 OK 17.3ms
+[185] label=1 pred=1 OK 17.2ms
+[186] label=2 pred=2 OK 17.4ms
+[187] label=1 pred=1 OK 16.9ms
+[188] label=2 pred=2 OK 17.1ms
+[189] label=2 pred=2 OK 16.7ms
+[190] label=2 pred=2 OK 16.4ms
+[191] label=1 pred=1 OK 16.9ms
+[192] label=2 pred=2 OK 16.7ms
+[193] label=1 pred=1 OK 16.9ms
+[194] label=0 pred=0 OK 16.8ms
+[195] label=1 pred=1 OK 16.1ms
+[196] label=2 pred=2 OK 16.3ms
+[197] label=2 pred=2 OK 17.0ms
+[198] label=2 pred=2 OK 16.1ms
+[199] label=0 pred=0 OK 17.0ms
+[200] label=2 pred=2 OK 15.8ms
+[201] label=0 pred=0 OK 16.1ms
+[202] label=2 pred=2 OK 17.0ms
+[203] label=2 pred=2 OK 17.5ms
+[204] label=0 pred=0 OK 17.2ms
+[205] label=2 pred=2 OK 16.7ms
+[206] label=2 pred=2 OK 16.9ms
+[207] label=0 pred=0 OK 15.9ms
+[208] label=0 pred=0 OK 17.7ms
+[209] label=0 pred=0 OK 16.9ms
+[210] label=2 pred=2 OK 16.3ms
+[211] label=1 pred=1 OK 17.3ms
+[212] label=2 pred=2 OK 17.3ms
+[213] label=0 pred=0 OK 18.1ms
+[214] label=2 pred=2 OK 17.2ms
+[215] label=1 pred=1 OK 17.2ms
+[216] label=0 pred=0 OK 17.1ms
+[217] label=0 pred=0 OK 17.1ms
+[218] label=1 pred=1 OK 17.1ms
+[219] label=2 pred=2 OK 17.0ms
+[220] label=1 pred=1 OK 17.3ms
+[221] label=0 pred=0 OK 16.8ms
+[222] label=2 pred=2 OK 16.6ms
+[223] label=2 pred=2 OK 18.0ms
+[224] label=0 pred=0 OK 17.2ms
+[225] label=1 pred=1 OK 17.0ms
+[226] label=0 pred=0 OK 17.1ms
+[227] label=1 pred=1 OK 17.1ms
+[228] label=0 pred=0 OK 17.2ms
+[229] label=1 pred=1 OK 17.5ms
+[230] label=1 pred=1 OK 16.2ms
+[231] label=1 pred=1 OK 17.7ms
+[232] label=2 pred=2 OK 16.6ms
+[233] label=2 pred=2 OK 17.1ms
+[234] label=0 pred=0 OK 16.3ms
+[235] label=1 pred=1 OK 16.6ms
+[236] label=0 pred=0 OK 16.9ms
+[237] label=0 pred=0 OK 17.0ms
+[238] label=0 pred=0 OK 17.8ms
+[239] label=0 pred=0 OK 17.7ms
+[240] label=1 pred=1 OK 16.0ms
+[241] label=1 pred=1 OK 16.9ms
+[242] label=2 pred=2 OK 16.0ms
+[243] label=2 pred=2 OK 17.1ms
+[244] label=2 pred=2 OK 16.1ms
+[245] label=0 pred=0 OK 18.0ms
+[246] label=1 pred=1 OK 16.9ms
+[247] label=2 pred=2 OK 16.5ms
+[248] label=2 pred=2 OK 17.0ms
+[249] label=0 pred=0 OK 16.8ms
+[250] label=0 pred=0 OK 16.4ms
+[251] label=0 pred=0 OK 16.6ms
+[252] label=2 pred=2 OK 16.1ms
+[253] label=1 pred=1 OK 16.4ms
+[254] label=0 pred=0 OK 17.7ms
+[255] label=2 pred=2 OK 17.3ms
+[256] label=2 pred=2 OK 15.9ms
+[257] label=1 pred=1 OK 16.2ms
+[258] label=0 pred=0 OK 17.1ms
+[259] label=2 pred=2 OK 17.0ms
+[260] label=1 pred=1 OK 17.2ms
+[261] label=1 pred=1 OK 16.8ms
+[262] label=1 pred=1 OK 17.0ms
+[263] label=1 pred=1 OK 17.1ms
+[264] label=2 pred=2 OK 17.7ms
+[265] label=0 pred=0 OK 17.2ms
+[266] label=1 pred=1 OK 17.5ms
+[267] label=0 pred=0 OK 15.8ms
+[268] label=0 pred=0 OK 17.1ms
+[269] label=0 pred=0 OK 15.4ms
+[270] label=2 pred=2 OK 16.6ms
+[271] label=0 pred=0 OK 15.3ms
+[272] label=0 pred=0 OK 16.8ms
+[273] label=1 pred=1 OK 16.3ms
+[274] label=1 pred=1 OK 17.1ms
+[275] label=0 pred=0 OK 16.9ms
+[276] label=1 pred=1 OK 17.1ms
+[277] label=0 pred=0 OK 17.0ms
+[278] label=0 pred=0 OK 17.2ms
+[279] label=2 pred=2 OK 16.8ms
+[280] label=2 pred=2 OK 17.0ms
+[281] label=2 pred=2 OK 17.4ms
+[282] label=2 pred=2 OK 16.4ms
+[283] label=0 pred=0 OK 16.1ms
+[284] label=0 pred=0 OK 16.3ms
+[285] label=1 pred=1 OK 16.9ms
+[286] label=2 pred=2 OK 16.9ms
+[287] label=1 pred=1 OK 16.7ms
+[288] label=2 pred=2 OK 17.6ms
+[289] label=0 pred=0 OK 16.0ms
+[290] label=2 pred=2 OK 16.8ms
+[291] label=1 pred=1 OK 16.5ms
+[292] label=1 pred=1 OK 15.9ms
+[293] label=0 pred=0 OK 17.0ms
+[294] label=1 pred=1 OK 17.0ms
+[295] label=2 pred=2 OK 17.4ms
+[296] label=1 pred=1 OK 16.3ms
+[297] label=0 pred=0 OK 15.8ms
+[298] label=2 pred=2 OK 16.7ms
+[299] label=0 pred=0 OK 17.1ms
+result: 200/200 correct, errors=0, accuracy=100.00%
+```
+
 
 ### 8.3 테스트 데이터 양 늘리기
 ```bat
