@@ -26,9 +26,9 @@
 - `pc/make_ppg_dataset.py` : 합성 데이터 생성 또는 Kaggle CSV 로드 -> `ppg_train.npz`/`ppg_test.npz`
 - `pc/train_ppg_tflite.py` : 학습 + `ppg_float32.tflite`, `ppg_int8.tflite` 생성
 - `pc/make_validation_data.py` : X-CUBE-AI validation용 `validation_ppg_int8.npz` 생성
-- `pc/pc_ppg_uart.py` : PC에서 1윈도우를 MCU로 보내고 결과 확인
-- `board/app_x-cube-ai.c` : F411_AI용 실시간 추론 코드(AA55 + int8 payload)
-
+- `pc/pc_ppg_uart.py` : PC에서 1개 윈도우를 MCU로 보내고 결과 확인
+- `pc/pc_ppg_uart_batch.py` : 테스트셋 여러 개를 연속 전송해 정확도(accuracy) 확인
+- `board/app_x-cube-ai.c` : F411_AI용 실시간 추론 코드(AA55 + int8 payload, LD2 Ready/Busy)
 ## 3. PC 실행 (합성 데이터, 즉시 가능)
 ```bat
 pip install numpy tensorflow pyserial pillow matplotlib
@@ -892,7 +892,59 @@ pred : 2 (score~0.996)  pc_roundtrip=16.2ms
 label: 2  OK
 ```
 
-## 7. 실제 MAX30102로 확장할 때
+## 7. 새로 학습/변환한 TFLite를 MCU에 반영할 때 (중요)
+모델을 다시 학습하면 `ppg_int8.tflite`/가중치가 바뀌므로, **PC 스크립트만 바꾸는 것으로는 MCU 동작이 안 바뀜**. 아래 순서로 다시 반영해야 함.
+
+1. PC에서 재학습/재변환
+   ```bat
+   python make_ppg_dataset.py --source synthetic --out_dir . --n_per_class 5000
+   python train_ppg_tflite.py --data_dir . --out_dir .
+   python make_validation_data.py --tflite ppg_int8.tflite --test_npz ppg_test.npz --out validation_ppg_int8.npz
+   ```
+2. CubeMX/X-CUBE-AI에서 새 `ppg_int8.tflite`를 다시 로드하고 Analyze/Generate Code 수행
+   - `AI_NETWORK_IN/OUT_*_SIZE_BYTES` 등은 생성된 `network*.h` 기준으로 결정됨(이 예제는 200 in / 3 out).
+3. `board/app_x-cube-ai.c`의 실시간 UART 추론 코드가 덮어써졌으면 다시 복사
+4. 빌드/플래시 후 `pc_ppg_uart.py` 또는 배치 테스트로 확인
+
+> MCU 펌웨어를 그대로 두고 테스트만 많이 하는 것은 "현재 플래시된 모델" 검증이고, 새 TFLite 성능 검증은 반드시 재생성/재플래시 후 해야 한다.
+
+## 8. 추가 테스트(많은 데이터 시험)
+
+### 8.1 한 개씩 수동 테스트
+```bat
+python pc_ppg_uart.py --port COM10 --test_npz ppg_test.npz --index 0 --show
+python pc_ppg_uart.py --port COM10 --test_npz ppg_test.npz --index 1 --show
+python pc_ppg_uart.py --port COM10 --test_npz ppg_test.npz --random --show
+```
+- `--index`로 특정 샘플 재현
+- `--random`으로 무작위 샘플 확인
+
+### 8.2 여러 개 자동 테스트(배치, 권장)
+`pc/pc_ppg_uart_batch.py` 사용:
+```bat
+cd C:\Users\Administrator\PPG\pc
+python pc_ppg_uart_batch.py --port COM10 --test_npz ppg_test.npz --n 100
+python pc_ppg_uart_batch.py --port COM10 --test_npz ppg_test.npz --n 100 --shuffle
+python pc_ppg_uart_batch.py --port COM10 --test_npz ppg_test.npz --start 100 --n 200
+```
+- 샘플별 `label/pred/OK/NG`, 마지막에 `accuracy` 출력
+- 보드가 LD2 ON(Ready) 상태이고, 같은 UART를 쓰는 다른 출력이 없어야 안정적
+
+실행 예:
+```text
+[19] label=2 pred=2 OK 16.2ms
+...
+result: 98/100 correct, errors=0, accuracy=98.00%
+```
+
+### 8.3 테스트 데이터 양 늘리기
+```bat
+python make_ppg_dataset.py --source synthetic --out_dir . --n_per_class 5000
+python train_ppg_tflite.py --data_dir . --out_dir .
+```
+- 데이터/모델이 바뀌면 7장 절차대로 TFLite 재생성/재플래시 후 배치 테스트.
+
+## 9. 실제 MAX30102로 확장할 때
 - MAX30102(Arduino/STM32)에서 IR/Red 샘플을 일정 샘플레이트(예: 100Hz)로 수집.
 - DC 제거/정규화/윈도우(200샘플)로 PC 학습 데이터 형식과 동일하게 맞춤.
 - 동일한 양자화(`q = round(x/scale + zp)`) 적용 후 UART 프레임 전송.
