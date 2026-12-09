@@ -589,7 +589,7 @@ void MX_X_CUBE_AI_Process(void)
 
 ### 4.2 `app_x-cube-ai.c`에서 수정/교체할 부분
 
-CubeMX가 X-CUBE-AI Application을 `Validation`으로 생성하면 `app_x-cube-ai.c`는 `aiValidationInit()/aiValidationProcess()` 기반(바이너리 프로토콜)으로 만들어진다. `pc_mnist_uart.py`(커스텀 UART 프로토콜)를 쓰려면 아래처럼 바꿔야 한다. 가장 안전한 방법은 `D:\github\mcu_ml\Day2-411\realtime_demo\board\app_x-cube-ai.c`를 통째로 복사하는 것이다.
+CubeMX가 X-CUBE-AI Application을 `Validation`으로 생성하면 `app_x-cube-ai.c`는 `aiValidationInit()/aiValidationProcess()` 기반(바이너리 프로토콜)으로 만들어진다. `pc_mnist_uart.py`(커스텀 UART 프로토콜)를 쓰려면 아래처럼 바꿔야 한다. 가장 안전한 방법은 `app_x-cube-ai.c`를 통째로 복사하는 것이다.
 
 | 위치 | CubeMX Validation 기본 | 실시간 추론용으로 변경 |
 |---|---|---|
