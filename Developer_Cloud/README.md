@@ -12,6 +12,7 @@
 * https://www.st.com/en/development-tools/stellarstudioai.html?rt=db&id=DB5102
 * https://www.st.com/en/embedded-software/x-linux-ai.html#get-software
 * https://handposturetof.st.com/?code=f1b25f7d-6ea9-4f61-801a-2a91c65a2eeb
+  * https://handposturetof.st.com/#/wiki?id=3-1
 
 
 
