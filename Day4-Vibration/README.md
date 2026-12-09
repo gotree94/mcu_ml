@@ -36,7 +36,7 @@ python train_vibration_tflite.py --data_dir . --out_dir .
 python make_validation_data.py --tflite vib_int8.tflite --test_npz vib_test.npz --out validation_vib_int8.npz
 ```
 
-```
+```bat
 (base) C:\Users\Administrator>cd C:\Users\Administrator\Vibration\pc
 
 (base) C:\Users\Administrator\Vibration\pc>python make_vibration_dataset.py --source synthetic --out_dir .
@@ -211,9 +211,7 @@ python train_vibration_tflite.py --data_dir . --out_dir .
 ## 5. STM32 적용 (F411_AI 프로젝트 재사용)
 1. CubeMX에서 F411_AI(또는 새 프로젝트)에 X-CUBE-AI 추가, 모델=`vib_int8.tflite` 로드/Analyze.
 
-```
-
-
+```bat
 Analyzing model 
 C:/Users/Administrator/STM32Cube/Repository//Packs/STMicroelectronics/X-CUBE-AI/10.2.1/Utilities/windows/stedgeai.exe analyze --target stm32f4 --name network -m C:/Users/Administrator/Vibration/pc/vib_int8.tflite --compression none --verbosity 1 --workspace C:/Users/ADMINI~1/AppData/Local/Temp/mxAI_workspace357021224390009441130785815292701 --output C:/Users/Administrator/.stm32cubemx/network_output 
 ST Edge AI Core v2.2.0-20266 2adc00962 
@@ -385,7 +383,7 @@ Analyze complete on AI model
 2. 생성 코드 기준 입출력 확인(예: 입력 256 bytes, 출력 3 bytes/class scores).
 3. `board/app_x-cube-ai.c`를 `...\F411_AI\X-CUBE-AI\App\app_x-cube-ai.c`에 복사.
 
-```
+```c
 /**
   ******************************************************************************
   * @file    app_x-cube-ai.c
@@ -549,7 +547,6 @@ void MX_X_CUBE_AI_Process(void)
 #ifdef __cplusplus
 }
 #endif
-
 ```
 
 
@@ -570,7 +567,7 @@ python pc_vibration_uart.py --port COM10 --test_npz vib_test.npz --index 0 --sho
 python pc_vibration_uart.py --port COM10 --test_npz vib_test.npz --random --show
 ```
 
-```
+```bat
 (base) C:\Users\Administrator\Vibration\pc>python pc_vibration_uart.py --port COM10 --test_npz vib_test.npz --index 0 --show
 
       *       *       **      **       *       *       *       **      *
@@ -611,7 +608,7 @@ python pc_vibration_uart_batch.py --port COM10 --test_npz vib_test.npz --n 200
 python pc_vibration_uart_batch.py --port COM10 --test_npz vib_test.npz --n 200 --shuffle
 ```
 
-```
+```bat
 (base) C:\Users\Administrator\Vibration\pc>python pc_vibration_uart_batch.py --port COM10 --test_npz vib_test.npz --n 200
 [0] label=1 pred=0 NG 19.9ms
 [1] label=2 pred=2 OK 20.5ms
