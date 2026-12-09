@@ -208,6 +208,178 @@ python train_ppg_tflite.py --data_dir . --out_dir .
 
 ## 5. STM32 적용 (F411_AI 프로젝트 재사용)
 1. CubeMX에서 F411_AI(또는 새 프로젝트)에 X-CUBE-AI 추가, 모델=`ppg_int8.tflite` 로드/Analyze.
+
+```
+
+
+Analyzing model 
+C:/Users/Administrator/STM32Cube/Repository//Packs/STMicroelectronics/X-CUBE-AI/10.2.1/Utilities/windows/stedgeai.exe analyze --target stm32f4 --name network -m C:/Users/Administrator/PPG/pc/ppg_int8.tflite --compression none --verbosity 1 --workspace C:/Users/ADMINI~1/AppData/Local/Temp/mxAI_workspace323034154747009974204415040173079 --output C:/Users/Administrator/.stm32cubemx/network_output 
+ST Edge AI Core v2.2.0-20266 2adc00962 
+Creating c (debug) info json file C:\Users\Administrator\.stm32cubemx\network_output\network_c_info.json 
+  
+ Exec/report summary (analyze) 
+ -------------------------------------------------------------------------------------------------------------------------------- 
+ model file         :   C:\Users\Administrator\PPG\pc\ppg_int8.tflite                                                             
+ type               :   tflite                                                                                                    
+ c_name             :   network                                                                                                   
+ compression        :   none                                                                                                      
+ options            :   allocate-inputs, allocate-outputs                                                                         
+ optimization       :   balanced                                                                                                  
+ target/series      :   stm32f4                                                                                                   
+ workspace dir      :   C:\Users\ADMINI~1\AppData\Local\Temp\mxAI_workspace323034154747009974204415040173079                      
+ output dir         :   C:\Users\Administrator\.stm32cubemx\network_output                                                        
+ model_fmt          :   ss/sa per channel                                                                                         
+ model_name         :   ppg_int8                                                                                                  
+ model_hash         :   0x5dd63c1d2a2826d65af3627231963053                                                                        
+ params #           :   10,083 items (10.18 KiB)                                                                                  
+ -------------------------------------------------------------------------------------------------------------------------------- 
+ input 1/1          :   'serving_default_keras_tensor0', int8(1x200x1), 200 Bytes, QLinear(0.003921569,-128,int8), activations    
+ output 1/1         :   'nl_18', int8(1x3), 3 Bytes, QLinear(0.003906250,-128,int8), activations                                  
+ macc               :   652,480                                                                                                   
+ weights (ro)       :   10,428 B (10.18 KiB) (1 segment) / -29,904(-74.1%) vs float model                                         
+ activations (rw)   :   10,912 B (10.66 KiB) (1 segment) *                                                                        
+ ram (total)        :   10,912 B (10.66 KiB) = 10,912 + 0 + 0                                                                     
+ -------------------------------------------------------------------------------------------------------------------------------- 
+ (*) 'input'/'output' buffers are allocated in the activations buffer 
+Computing AI RT data/code size (target=stm32f4).. 
+ Model name - ppg_int8 
+ ------ ---------------------------------- ---------------------- ------------- --------- ------------------------------- 
+ m_id   layer (original)                   oshape                 param/size         macc                    connected to 
+ ------ ---------------------------------- ---------------------- ------------- --------- ------------------------------- 
+ 0      serving_default_keras_tensor0 ()   [b:1,h:200,c:1] 
+        reshape_0 (EXPAND_DIMS)            [b:1,h:1,w:200,c:1]                              serving_default_keras_tensor0 
+ ------ ---------------------------------- ---------------------- ------------- --------- ------------------------------- 
+ 1      conv2d_1 (CONV_2D)                 [b:1,h:1,w:200,c:16]   160/208          28,816                       reshape_0 
+        nl_1_nl (CONV_2D)                  [b:1,h:1,w:200,c:16]                     3,200                        conv2d_1 
+ ------ ---------------------------------- ---------------------- ------------- --------- ------------------------------- 
+ 2      reshape_2 (RESHAPE)                [b:1,h:200,c:16]                                                       nl_1_nl 
+ ------ ---------------------------------- ---------------------- ------------- --------- ------------------------------- 
+ 3      reshape_3 (EXPAND_DIMS)            [b:1,h:1,w:200,c:16]                                                 reshape_2 
+ ------ ---------------------------------- ---------------------- ------------- --------- ------------------------------- 
+ 4      pool_4 (MAX_POOL_2D)               [b:1,h:1,w:100,c:16]                     3,200                       reshape_3 
+ ------ ---------------------------------- ---------------------- ------------- --------- ------------------------------- 
+ 5      reshape_5 (RESHAPE)                [b:1,h:100,c:16]                                                        pool_4 
+ ------ ---------------------------------- ---------------------- ------------- --------- ------------------------------- 
+ 6      reshape_6 (EXPAND_DIMS)            [b:1,h:1,w:100,c:16]                                                 reshape_5 
+ ------ ---------------------------------- ---------------------- ------------- --------- ------------------------------- 
+ 7      conv2d_7 (CONV_2D)                 [b:1,h:1,w:100,c:32]   3,616/3,712     358,432                       reshape_6 
+        nl_7_nl (CONV_2D)                  [b:1,h:1,w:100,c:32]                     3,200                        conv2d_7 
+ ------ ---------------------------------- ---------------------- ------------- --------- ------------------------------- 
+ 8      reshape_8 (RESHAPE)                [b:1,h:100,c:32]                                                       nl_7_nl 
+ ------ ---------------------------------- ---------------------- ------------- --------- ------------------------------- 
+ 9      reshape_9 (EXPAND_DIMS)            [b:1,h:1,w:100,c:32]                                                 reshape_8 
+ ------ ---------------------------------- ---------------------- ------------- --------- ------------------------------- 
+ 10     pool_10 (MAX_POOL_2D)              [b:1,h:1,w:50,c:32]                      3,200                       reshape_9 
+ ------ ---------------------------------- ---------------------- ------------- --------- ------------------------------- 
+ 11     reshape_11 (RESHAPE)               [b:1,h:50,c:32]                                                        pool_10 
+ ------ ---------------------------------- ---------------------- ------------- --------- ------------------------------- 
+ 12     reshape_12 (EXPAND_DIMS)           [b:1,h:1,w:50,c:32]                                                 reshape_11 
+ ------ ---------------------------------- ---------------------- ------------- --------- ------------------------------- 
+ 13     conv2d_13 (CONV_2D)                [b:1,h:1,w:50,c:32]    5,152/5,248     256,032                      reshape_12 
+        nl_13_nl (CONV_2D)                 [b:1,h:1,w:50,c:32]                      1,600                       conv2d_13 
+ ------ ---------------------------------- ---------------------- ------------- --------- ------------------------------- 
+ 14     reshape_14 (RESHAPE)               [b:1,h:50,c:32]                                                       nl_13_nl 
+ ------ ---------------------------------- ---------------------- ------------- --------- ------------------------------- 
+ 15     pool_15 (MEAN)                     [b:1,h:1,c:32]                           1,600                      reshape_14 
+        reshape_15_reshape (MEAN)          [b:1,c:32]                                                             pool_15 
+ ------ ---------------------------------- ---------------------- ------------- --------- ------------------------------- 
+ 16     tfl_pseudo_qconst3 ()              [b:32,c:32]            1,024/1,024 
+        tfl_pseudo_qconst2 ()              [b:32]                 32/128 
+        gemm_16 (FULLY_CONNECTED)          [b:1,c:32]                               1,056              reshape_15_reshape 
+                                                                                                       tfl_pseudo_qconst3 
+                                                                                                       tfl_pseudo_qconst2 
+        nl_16_nl (FULLY_CONNECTED)         [b:1,c:32]                                  32                         gemm_16 
+ ------ ---------------------------------- ---------------------- ------------- --------- ------------------------------- 
+ 17     tfl_pseudo_qconst1 ()              [b:3,c:32]             96/96 
+        tfl_pseudo_qconst ()               [b:3]                  3/12 
+        gemm_17 (FULLY_CONNECTED)          [b:1,c:3]                                   99                        nl_16_nl 
+                                                                                                       tfl_pseudo_qconst1 
+                                                                                                        tfl_pseudo_qconst 
+ ------ ---------------------------------- ---------------------- ------------- --------- ------------------------------- 
+ 18     nl_18 (SOFTMAX)                    [b:1,c:3]                                   45                         gemm_17 
+ ------ ---------------------------------- ---------------------- ------------- --------- ------------------------------- 
+ model: macc=660,512 weights=10,428 activations=-- io=-- 
+ Number of operations per c-layer 
+ ------- ------ ---------------------------- --------- ------------ 
+ c_id    m_id   name (type)                        #op         type 
+ ------- ------ ---------------------------- --------- ------------ 
+ 0       1      conv2d_1 (Conv2D)               28,816   smul_s8_s8 
+ 1       4      pool_4 (Pool)                    3,200   smul_s8_s8 
+ 2       7      conv2d_7_pad_before (Pad)            0   smul_s8_s8 
+ 3       7      conv2d_7 (Conv2D)              358,432   smul_s8_s8 
+ 4       10     pool_10 (Pool)                   3,200   smul_s8_s8 
+ 5       13     conv2d_13_pad_before (Pad)           0   smul_s8_s8 
+ 6       13     conv2d_13 (Conv2D)             256,032   smul_s8_s8 
+ 7       15     pool_15 (Pool)                   1,600   smul_s8_s8 
+ 8       16     gemm_16 (Dense)                  1,056   smul_s8_s8 
+ 9       17     gemm_17 (Dense)                     99   smul_s8_s8 
+ 10      18     nl_18 (Nonlinearity)                45     op_s8_s8 
+ ------- ------ ---------------------------- --------- ------------ 
+ total                                         652,480 
+ Number of operation types 
+ ---------------- --------- ----------- 
+ operation type           #           % 
+ ---------------- --------- ----------- 
+ smul_s8_s8         652,435      100.0% 
+ op_s8_s8                45        0.0% 
+ Complexity report (model) 
+ ------ -------------------- ------------------------- ------------------------- -------- 
+ m_id   name                 c_macc                    c_rom                     c_id 
+ ------ -------------------- ------------------------- ------------------------- -------- 
+ 1      conv2d_1             ||                 4.4%   |                  2.0%   [0] 
+ 4      pool_4               |                  0.5%   |                  0.0%   [1] 
+ 7      conv2d_7             ||||||||||||||||  54.9%   |||||||||||       35.6%   [2, 3] 
+ 10     pool_10              |                  0.5%   |                  0.0%   [4] 
+ 13     conv2d_13            |||||||||||       39.2%   ||||||||||||||||  50.3%   [5, 6] 
+ 15     pool_15              |                  0.2%   |                  0.0%   [7] 
+ 16     tfl_pseudo_qconst3   |                  0.2%   ||||              11.0%   [8] 
+ 17     tfl_pseudo_qconst1   |                  0.0%   |                  1.0%   [9] 
+ 18     nl_18                |                  0.0%   |                  0.0%   [10] 
+ ------ -------------------- ------------------------- ------------------------- -------- 
+ macc=652,480 weights=10,428 act=10,912 ram_io=0 
+ Requested memory size by section - "stm32f4" target 
+ ------------------------------ -------- -------- ------- -------- 
+ module                             text   rodata    data      bss 
+ ------------------------------ -------- -------- ------- -------- 
+ NetworkRuntime1020_CM4_GCC.a     27,052        0       0        0 
+ network.o                           784    1,057   3,760      236 
+ network_data.o                       48       16      88        0 
+ lib (toolchain)*                      0        0       0        0 
+ ------------------------------ -------- -------- ------- -------- 
+ RT total**                       27,884    1,073   3,848      236 
+ ------------------------------ -------- -------- ------- -------- 
+ weights                               0   10,432       0        0 
+ activations                           0        0       0   10,912 
+ io                                    0        0       0        0 
+ ------------------------------ -------- -------- ------- -------- 
+ TOTAL                            27,884   11,505   3,848   11,148 
+ ------------------------------ -------- -------- ------- -------- 
+ *  toolchain objects (libm/libgcc*) 
+ ** RT AI runtime objects (kernels+infrastructure) 
+  Summary - "stm32f4" target 
+  --------------------------------------------------- 
+               FLASH (ro)      %*   RAM (rw)       % 
+  --------------------------------------------------- 
+  RT total         32,805   75.9%      4,084   27.2% 
+  --------------------------------------------------- 
+  TOTAL            43,237             14,996 
+  --------------------------------------------------- 
+  *  rt/total 
+Creating txt report file C:\Users\Administrator\.stm32cubemx\network_output\network_analyze_report.txt 
+elapsed time (analyze): 28.146s 
+Model file:      ppg_int8.tflite 
+Total Flash:     43233 B (42.22 KiB) 
+    Weights:     10428 B (10.18 KiB) 
+    Library:     32805 B (32.04 KiB) 
+Total Ram:       14996 B (14.64 KiB) 
+    Activations: 10912 B (10.66 KiB) 
+    Library:     4084 B (3.99 KiB) 
+    Input:       200 B (included in Activations) 
+    Output:      3 B (included in Activations) 
+Done 
+Analyze complete on AI model
+```
+
 2. `D:\github\mcu_ml\Day3-PPG\board\app_x-cube-ai.c`를 `...\F411_AI\X-CUBE-AI\App\app_x-cube-ai.c`로 복사.
    - 입력 길이가 200이므로 코드의 `AI_NETWORK_IN_1_SIZE_BYTES`/프로토콜 payload는 생성된 네트워크 값에 맞게 동작(코드는 버퍼 크기 매크로 사용).
 3. `main.c`는 `MX_USART2_UART_Init()` -> `MX_X_CUBE_AI_Init()` 후 `while(1) MX_X_CUBE_AI_Process();`
