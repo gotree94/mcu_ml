@@ -1409,6 +1409,149 @@ python train_ppg_tflite.py --data_dir . --out_dir .
 ```
 - 데이터/모델이 바뀌면 7장 절차대로 TFLite 재생성/재플래시 후 배치 테스트.
 
+```
+(base) C:\Users\Administrator\PPG\pc>python make_ppg_dataset.py --source synthetic --out_dir . --n_per_class 5000
+saved: ppg_train.npz ppg_test.npz
+train: (12000, 200, 1) (12000,) test: (3000, 200, 1) (3000,)
+classes: ['normal', 'tachy', 'noisy']
+  0 normal: train=4027 test=973
+  1 tachy: train=4030 test=970
+  2 noisy: train=3943 test=1057
+
+(base) C:\Users\Administrator\PPG\pc>python train_ppg_tflite.py --data_dir . --out_dir .
+2026-12-09 22:26:03.614930: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+2026-12-09 22:26:04.947228: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+2026-12-09 22:26:10.073628: I tensorflow/core/platform/cpu_feature_guard.cc:210] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: SSE3 SSE4.1 SSE4.2 AVX AVX2 FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+Model: "functional"
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━┓
+┃ Layer (type)                         ┃ Output Shape                ┃         Param # ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━┩
+│ input_layer (InputLayer)             │ (None, 200, 1)              │               0 │
+├──────────────────────────────────────┼─────────────────────────────┼─────────────────┤
+│ conv1d (Conv1D)                      │ (None, 200, 16)             │             160 │
+├──────────────────────────────────────┼─────────────────────────────┼─────────────────┤
+│ max_pooling1d (MaxPooling1D)         │ (None, 100, 16)             │               0 │
+├──────────────────────────────────────┼─────────────────────────────┼─────────────────┤
+│ conv1d_1 (Conv1D)                    │ (None, 100, 32)             │           3,616 │
+├──────────────────────────────────────┼─────────────────────────────┼─────────────────┤
+│ max_pooling1d_1 (MaxPooling1D)       │ (None, 50, 32)              │               0 │
+├──────────────────────────────────────┼─────────────────────────────┼─────────────────┤
+│ conv1d_2 (Conv1D)                    │ (None, 50, 32)              │           5,152 │
+├──────────────────────────────────────┼─────────────────────────────┼─────────────────┤
+│ global_average_pooling1d             │ (None, 32)                  │               0 │
+│ (GlobalAveragePooling1D)             │                             │                 │
+├──────────────────────────────────────┼─────────────────────────────┼─────────────────┤
+│ dense (Dense)                        │ (None, 32)                  │           1,056 │
+├──────────────────────────────────────┼─────────────────────────────┼─────────────────┤
+│ dense_1 (Dense)                      │ (None, 3)                   │              99 │
+└──────────────────────────────────────┴─────────────────────────────┴─────────────────┘
+ Total params: 10,083 (39.39 KB)
+ Trainable params: 10,083 (39.39 KB)
+ Non-trainable params: 0 (0.00 B)
+Epoch 1/15
+188/188 ━━━━━━━━━━━━━━━━━━━━ 3s 9ms/step - accuracy: 0.5226 - loss: 0.9031 - val_accuracy: 0.9947 - val_loss: 0.0742
+Epoch 2/15
+188/188 ━━━━━━━━━━━━━━━━━━━━ 1s 7ms/step - accuracy: 0.9918 - loss: 0.0621 - val_accuracy: 1.0000 - val_loss: 0.0203
+Epoch 3/15
+188/188 ━━━━━━━━━━━━━━━━━━━━ 1s 8ms/step - accuracy: 0.9988 - loss: 0.0189 - val_accuracy: 1.0000 - val_loss: 0.0090
+Epoch 4/15
+188/188 ━━━━━━━━━━━━━━━━━━━━ 1s 7ms/step - accuracy: 0.9996 - loss: 0.0099 - val_accuracy: 1.0000 - val_loss: 0.0049
+Epoch 5/15
+188/188 ━━━━━━━━━━━━━━━━━━━━ 1s 8ms/step - accuracy: 0.9998 - loss: 0.0059 - val_accuracy: 0.9997 - val_loss: 0.0061
+Epoch 6/15
+188/188 ━━━━━━━━━━━━━━━━━━━━ 1s 8ms/step - accuracy: 0.9998 - loss: 0.0046 - val_accuracy: 0.9997 - val_loss: 0.0047
+Epoch 7/15
+188/188 ━━━━━━━━━━━━━━━━━━━━ 1s 7ms/step - accuracy: 0.9998 - loss: 0.0039 - val_accuracy: 0.9447 - val_loss: 0.1367
+Epoch 8/15
+188/188 ━━━━━━━━━━━━━━━━━━━━ 2s 8ms/step - accuracy: 0.9439 - loss: 0.2282 - val_accuracy: 1.0000 - val_loss: 0.0039
+Epoch 9/15
+188/188 ━━━━━━━━━━━━━━━━━━━━ 1s 8ms/step - accuracy: 1.0000 - loss: 0.0037 - val_accuracy: 1.0000 - val_loss: 0.0026
+Epoch 10/15
+188/188 ━━━━━━━━━━━━━━━━━━━━ 2s 8ms/step - accuracy: 1.0000 - loss: 0.0024 - val_accuracy: 1.0000 - val_loss: 0.0017
+Epoch 11/15
+188/188 ━━━━━━━━━━━━━━━━━━━━ 1s 8ms/step - accuracy: 1.0000 - loss: 0.0018 - val_accuracy: 1.0000 - val_loss: 0.0014
+Epoch 12/15
+188/188 ━━━━━━━━━━━━━━━━━━━━ 1s 8ms/step - accuracy: 1.0000 - loss: 0.0015 - val_accuracy: 1.0000 - val_loss: 0.0013
+Epoch 13/15
+188/188 ━━━━━━━━━━━━━━━━━━━━ 2s 8ms/step - accuracy: 1.0000 - loss: 0.0012 - val_accuracy: 1.0000 - val_loss: 8.7753e-04
+Epoch 14/15
+188/188 ━━━━━━━━━━━━━━━━━━━━ 2s 9ms/step - accuracy: 1.0000 - loss: 9.2436e-04 - val_accuracy: 1.0000 - val_loss: 7.9520e-04
+Epoch 15/15
+188/188 ━━━━━━━━━━━━━━━━━━━━ 2s 9ms/step - accuracy: 1.0000 - loss: 9.0398e-04 - val_accuracy: 1.0000 - val_loss: 0.0018
+test_accuracy=1.0000 loss=0.0018
+Saved artifact at 'C:\Users\Public\Documents\ESTsoft\CreatorTemp\tmpjj1e1sx3'. The following endpoints are available:
+
+* Endpoint 'serve'
+  args_0 (POSITIONAL_ONLY): TensorSpec(shape=(None, 200, 1), dtype=tf.float32, name='keras_tensor')
+Output Type:
+  TensorSpec(shape=(None, 3), dtype=tf.float32, name=None)
+Captures:
+  2903508133328: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  2903508132176: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  2903536905936: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  2903536905744: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  2903536907856: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  2903536906128: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  2903536907472: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  2903536906512: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  2903536908048: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  2903536908624: TensorSpec(shape=(), dtype=tf.resource, name=None)
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+W0000 00:00:1796822795.575251    3964 tf_tfl_flatbuffer_helpers.cc:365] Ignored output_format.
+W0000 00:00:1796822795.575632    3964 tf_tfl_flatbuffer_helpers.cc:368] Ignored drop_control_dependency.
+2026-12-09 22:26:35.577371: I tensorflow/cc/saved_model/reader.cc:83] Reading SavedModel from: C:\Users\Public\Documents\ESTsoft\CreatorTemp\tmpjj1e1sx3
+2026-12-09 22:26:35.580892: I tensorflow/cc/saved_model/reader.cc:52] Reading meta graph with tags { serve }
+2026-12-09 22:26:35.581079: I tensorflow/cc/saved_model/reader.cc:147] Reading SavedModel debug info (if present) from: C:\Users\Public\Documents\ESTsoft\CreatorTemp\tmpjj1e1sx3
+I0000 00:00:1796822795.595394    3964 mlir_graph_optimization_pass.cc:425] MLIR V1 optimization pass is not enabled
+2026-12-09 22:26:35.597466: I tensorflow/cc/saved_model/loader.cc:236] Restoring SavedModel bundle.
+2026-12-09 22:26:35.680278: I tensorflow/cc/saved_model/loader.cc:220] Running initialization op on SavedModel bundle at path: C:\Users\Public\Documents\ESTsoft\CreatorTemp\tmpjj1e1sx3
+2026-12-09 22:26:35.709334: I tensorflow/cc/saved_model/loader.cc:471] SavedModel load for tags { serve }; Status: success: OK. Took 131971 microseconds.
+2026-12-09 22:26:35.741692: I tensorflow/compiler/mlir/tensorflow/utils/dump_mlir_util.cc:269] disabling MLIR crash reproducer, set env var `MLIR_CRASH_REPRODUCER_DIRECTORY` to enable.
+Saved artifact at 'C:\Users\Public\Documents\ESTsoft\CreatorTemp\tmp3q_130li'. The following endpoints are available:
+
+* Endpoint 'serve'
+  args_0 (POSITIONAL_ONLY): TensorSpec(shape=(None, 200, 1), dtype=tf.float32, name='keras_tensor')
+Output Type:
+  TensorSpec(shape=(None, 3), dtype=tf.float32, name=None)
+Captures:
+  2903508133328: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  2903508132176: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  2903536905936: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  2903536905744: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  2903536907856: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  2903536906128: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  2903536907472: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  2903536906512: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  2903536908048: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  2903536908624: TensorSpec(shape=(), dtype=tf.resource, name=None)
+C:\ProgramData\anaconda3\Lib\site-packages\tensorflow\lite\python\convert.py:854: UserWarning: Statistics for quantized inputs were expected, but not specified; continuing anyway.
+  warnings.warn(
+W0000 00:00:1796822796.575448    3964 tf_tfl_flatbuffer_helpers.cc:365] Ignored output_format.
+W0000 00:00:1796822796.575646    3964 tf_tfl_flatbuffer_helpers.cc:368] Ignored drop_control_dependency.
+2026-12-09 22:26:36.577204: I tensorflow/cc/saved_model/reader.cc:83] Reading SavedModel from: C:\Users\Public\Documents\ESTsoft\CreatorTemp\tmp3q_130li
+2026-12-09 22:26:36.580035: I tensorflow/cc/saved_model/reader.cc:52] Reading meta graph with tags { serve }
+2026-12-09 22:26:36.580186: I tensorflow/cc/saved_model/reader.cc:147] Reading SavedModel debug info (if present) from: C:\Users\Public\Documents\ESTsoft\CreatorTemp\tmp3q_130li
+2026-12-09 22:26:36.594080: I tensorflow/cc/saved_model/loader.cc:236] Restoring SavedModel bundle.
+2026-12-09 22:26:36.665529: I tensorflow/cc/saved_model/loader.cc:220] Running initialization op on SavedModel bundle at path: C:\Users\Public\Documents\ESTsoft\CreatorTemp\tmp3q_130li
+2026-12-09 22:26:36.685434: I tensorflow/cc/saved_model/loader.cc:471] SavedModel load for tags { serve }; Status: success: OK. Took 108231 microseconds.
+fully_quantize: 0, inference_type: 6, input_inference_type: INT8, output_inference_type: INT8
+C:\ProgramData\anaconda3\Lib\site-packages\tensorflow\lite\python\interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+int8 input [  1 200   1] <class 'numpy.int8'> (0.003921568859368563, -128)
+int8 output [1 3] <class 'numpy.int8'> (0.00390625, -128)
+sample pred 1 label 1
+saved: ppg_float32.tflite ppg_int8.tflite
+
+(base) C:\Users\Administrator\PPG\pc>
+```
+
+
 ## 9. 실제 MAX30102로 확장할 때
 - MAX30102(Arduino/STM32)에서 IR/Red 샘플을 일정 샘플레이트(예: 100Hz)로 수집.
 - DC 제거/정규화/윈도우(200샘플)로 PC 학습 데이터 형식과 동일하게 맞춤.
