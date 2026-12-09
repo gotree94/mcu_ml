@@ -382,6 +382,488 @@ Analyze complete on AI model
 
 2. `D:\github\mcu_ml\Day3-PPG\board\app_x-cube-ai.c`를 `...\F411_AI\X-CUBE-AI\App\app_x-cube-ai.c`로 복사.
    - 입력 길이가 200이므로 코드의 `AI_NETWORK_IN_1_SIZE_BYTES`/프로토콜 payload는 생성된 네트워크 값에 맞게 동작(코드는 버퍼 크기 매크로 사용).
+
+* 원본
+
+```c
+
+/**
+  ******************************************************************************
+  * @file    app_x-cube-ai.c
+  * @author  X-CUBE-AI C code generator
+  * @brief   AI program body
+  ******************************************************************************
+  * @attention
+  *
+  * Copyright (c) 2026 STMicroelectronics.
+  * All rights reserved.
+  *
+  * This software is licensed under terms that can be found in the LICENSE file
+  * in the root directory of this software component.
+  * If no LICENSE file comes with this software, it is provided AS-IS.
+  *
+  ******************************************************************************
+  */
+
+#ifdef __cplusplus
+ extern "C" {
+#endif
+
+/* Includes ------------------------------------------------------------------*/
+
+#if defined ( __ICCARM__ )
+#elif defined ( __CC_ARM ) || ( __GNUC__ )
+#endif
+
+/* System headers */
+#include <stdint.h>
+#include <stdlib.h>
+#include <stdio.h>
+#include <inttypes.h>
+#include <string.h>
+
+#include "app_x-cube-ai.h"
+#include "bsp_ai.h"
+#include "aiValidation.h"
+#include "ai_datatypes_defines.h"
+
+/* USER CODE BEGIN includes */
+/* USER CODE END includes */
+
+/* IO buffers ----------------------------------------------------------------*/
+
+DEF_DATA_IN
+
+DEF_DATA_OUT
+/* Activations buffers -------------------------------------------------------*/
+
+AI_ALIGNED(32)
+static uint8_t pool0[AI_NETWORK_DATA_ACTIVATION_1_SIZE];
+
+ai_handle data_activations0[] = {pool0};
+
+/* Entry points --------------------------------------------------------------*/
+
+void MX_X_CUBE_AI_Init(void)
+{
+    MX_UARTx_Init();
+    aiValidationInit();
+    /* USER CODE BEGIN 5 */
+    /* USER CODE END 5 */
+}
+
+void MX_X_CUBE_AI_Process(void)
+{
+    aiValidationProcess();
+    /* USER CODE BEGIN 6 */
+    /* USER CODE END 6 */
+}
+/* Multiple network support --------------------------------------------------*/
+
+#include <string.h>
+#include "ai_datatypes_defines.h"
+
+static const ai_network_entry_t networks[AI_MNETWORK_NUMBER] = {
+    {
+        .name = (const char *)AI_NETWORK_MODEL_NAME,
+        .config = AI_NETWORK_DATA_CONFIG,
+        .ai_get_report = ai_network_get_report,
+        .ai_create = ai_network_create,
+        .ai_destroy = ai_network_destroy,
+        .ai_get_error = ai_network_get_error,
+        .ai_init = ai_network_init,
+        .ai_run = ai_network_run,
+        .ai_forward = ai_network_forward,
+        .ai_data_params_get = ai_network_data_params_get,
+        .activations = data_activations0
+    },
+};
+
+struct network_instance {
+     const ai_network_entry_t *entry;
+     ai_handle handle;
+     ai_network_params params;
+};
+
+/* Number of instance is aligned on the number of network */
+AI_STATIC struct network_instance gnetworks[AI_MNETWORK_NUMBER] = {0};
+
+AI_DECLARE_STATIC
+ai_bool ai_mnetwork_is_valid(const char* name,
+        const ai_network_entry_t *entry)
+{
+    if (name && (strlen(entry->name) == strlen(name)) &&
+            (strncmp(entry->name, name, strlen(entry->name)) == 0))
+        return true;
+    return false;
+}
+
+AI_DECLARE_STATIC
+struct network_instance *ai_mnetwork_handle(struct network_instance *inst)
+{
+    for (int i=0; i<AI_MNETWORK_NUMBER; i++) {
+        if ((inst) && (&gnetworks[i] == inst))
+            return inst;
+        else if ((!inst) && (gnetworks[i].entry == NULL))
+            return &gnetworks[i];
+    }
+    return NULL;
+}
+
+AI_DECLARE_STATIC
+void ai_mnetwork_release_handle(struct network_instance *inst)
+{
+    for (int i=0; i<AI_MNETWORK_NUMBER; i++) {
+        if ((inst) && (&gnetworks[i] == inst)) {
+            gnetworks[i].entry = NULL;
+            return;
+        }
+    }
+}
+
+AI_API_ENTRY
+const char* ai_mnetwork_find(const char *name, ai_int idx)
+{
+    const ai_network_entry_t *entry;
+
+    for (int i=0; i<AI_MNETWORK_NUMBER; i++) {
+        entry = &networks[i];
+        if (ai_mnetwork_is_valid(name, entry))
+            return entry->name;
+        else {
+            if (!idx--)
+                return entry->name;
+        }
+    }
+    return NULL;
+}
+
+AI_API_ENTRY
+ai_error ai_mnetwork_create(const char *name, ai_handle* network,
+        const ai_buffer* network_config)
+{
+    const ai_network_entry_t *entry;
+    const ai_network_entry_t *found = NULL;
+    ai_error err;
+    struct network_instance *inst = ai_mnetwork_handle(NULL);
+
+    if (!inst) {
+        err.type = AI_ERROR_ALLOCATION_FAILED;
+        err.code = AI_ERROR_CODE_NETWORK;
+        return err;
+    }
+
+    for (int i=0; i<AI_MNETWORK_NUMBER; i++) {
+        entry = &networks[i];
+        if (ai_mnetwork_is_valid(name, entry)) {
+            found = entry;
+            break;
+        }
+    }
+
+    if (!found) {
+        err.type = AI_ERROR_INVALID_PARAM;
+        err.code = AI_ERROR_CODE_NETWORK;
+        return err;
+    }
+
+    if (network_config == NULL)
+        err = found->ai_create(network, found->config);
+    else
+        err = found->ai_create(network, network_config);
+    if ((err.code == AI_ERROR_CODE_NONE) && (err.type == AI_ERROR_NONE)) {
+        inst->entry = found;
+        inst->handle = *network;
+        *network = (ai_handle*)inst;
+    }
+
+    return err;
+}
+
+AI_API_ENTRY
+ai_handle ai_mnetwork_destroy(ai_handle network)
+{
+    struct network_instance *inn;
+    inn =  ai_mnetwork_handle((struct network_instance *)network);
+    if (inn) {
+        ai_handle hdl = inn->entry->ai_destroy(inn->handle);
+        if (hdl != inn->handle) {
+            ai_mnetwork_release_handle(inn);
+            network = AI_HANDLE_NULL;
+        }
+    }
+    return network;
+}
+
+AI_API_ENTRY
+ai_bool ai_mnetwork_get_report(ai_handle network, ai_network_report* report)
+{
+    struct network_instance *inn;
+    inn =  ai_mnetwork_handle((struct network_instance *)network);
+    if (inn)
+        return inn->entry->ai_get_report(inn->handle, report);
+    else
+        return false;
+}
+
+AI_API_ENTRY
+ai_error ai_mnetwork_get_error(ai_handle network)
+{
+    struct network_instance *inn;
+    ai_error err;
+    err.type = AI_ERROR_INVALID_PARAM;
+    err.code = AI_ERROR_CODE_NETWORK;
+
+    inn =  ai_mnetwork_handle((struct network_instance *)network);
+    if (inn)
+        return inn->entry->ai_get_error(inn->handle);
+    else
+        return err;
+}
+
+AI_API_ENTRY
+ai_bool ai_mnetwork_init(ai_handle network)
+{
+    struct network_instance *inn;
+    ai_network_params par;
+
+    inn =  ai_mnetwork_handle((struct network_instance *)network);
+    if (inn) {
+        inn->entry->ai_data_params_get(&par);
+        for (int idx=0; idx < par.map_activations.size; idx++)
+          AI_BUFFER_ARRAY_ITEM_SET_ADDRESS(&par.map_activations, idx, inn->entry->activations[idx]);
+        return inn->entry->ai_init(inn->handle, &par);
+    }
+    else
+        return false;
+}
+
+AI_API_ENTRY
+ai_i32 ai_mnetwork_run(ai_handle network, const ai_buffer* input,
+        ai_buffer* output)
+{
+    struct network_instance* inn;
+    inn =  ai_mnetwork_handle((struct network_instance *)network);
+    if (inn)
+        return inn->entry->ai_run(inn->handle, input, output);
+    else
+        return 0;
+}
+
+AI_API_ENTRY
+ai_i32 ai_mnetwork_forward(ai_handle network, const ai_buffer* input)
+{
+    struct network_instance *inn;
+    inn =  ai_mnetwork_handle((struct network_instance *)network);
+    if (inn)
+        return inn->entry->ai_forward(inn->handle, input);
+    else
+        return 0;
+}
+
+AI_API_ENTRY
+ int ai_mnetwork_get_private_handle(ai_handle network,
+         ai_handle *phandle,
+         ai_network_params *pparams)
+ {
+     struct network_instance* inn;
+     inn =  ai_mnetwork_handle((struct network_instance *)network);
+     if (inn && phandle && pparams) {
+         *phandle = inn->handle;
+         *pparams = inn->params;
+         return 0;
+     }
+     else
+         return -1;
+ }
+
+#ifdef __cplusplus
+}
+#endif
+
+```
+
+* 수정본
+
+```c
+/**
+  ******************************************************************************
+  * @file    app_x-cube-ai.c
+  * @brief   PPG realtime UART inference (PC window -> UART -> ai_run -> UART)
+  ******************************************************************************
+  */
+#ifdef __cplusplus
+ extern "C" {
+#endif
+
+#include <stdint.h>
+#include <stdlib.h>
+#include <stdio.h>
+#include <inttypes.h>
+#include <string.h>
+
+#include "app_x-cube-ai.h"
+#include "main.h"
+#include "ai_datatypes_defines.h"
+#include "network.h"
+#include "network_data.h"
+
+/* USER CODE BEGIN includes */
+extern UART_HandleTypeDef huart2;
+/* USER CODE END includes */
+
+/* IO buffers ----------------------------------------------------------------*/
+#if !defined(AI_NETWORK_INPUTS_IN_ACTIVATIONS)
+AI_ALIGNED(4) ai_i8 data_in_1[AI_NETWORK_IN_1_SIZE_BYTES];
+ai_i8* data_ins[AI_NETWORK_IN_NUM] = { data_in_1 };
+#else
+ai_i8* data_ins[AI_NETWORK_IN_NUM] = { NULL };
+#endif
+
+#if !defined(AI_NETWORK_OUTPUTS_IN_ACTIVATIONS)
+AI_ALIGNED(4) ai_i8 data_out_1[AI_NETWORK_OUT_1_SIZE_BYTES];
+ai_i8* data_outs[AI_NETWORK_OUT_NUM] = { data_out_1 };
+#else
+ai_i8* data_outs[AI_NETWORK_OUT_NUM] = { NULL };
+#endif
+
+/* Activations buffers -------------------------------------------------------*/
+AI_ALIGNED(32)
+static uint8_t pool0[AI_NETWORK_DATA_ACTIVATION_1_SIZE];
+ai_handle data_activations0[] = {pool0};
+
+/* AI objects ----------------------------------------------------------------*/
+static ai_handle network = AI_HANDLE_NULL;
+static ai_buffer* ai_input;
+static ai_buffer* ai_output;
+
+static void ai_log_err(const ai_error err, const char *fct)
+{
+  if (fct)
+    printf("AI error (%s) type=0x%02x code=0x%02x\r\n", fct, err.type, err.code);
+  else
+    printf("AI error type=0x%02x code=0x%02x\r\n", err.type, err.code);
+}
+
+static int ai_boostrap(ai_handle *act_addr)
+{
+  ai_error err;
+  err = ai_network_create_and_init(&network, act_addr, NULL);
+  if (err.type != AI_ERROR_NONE) {
+    ai_log_err(err, "ai_network_create_and_init");
+    return -1;
+  }
+
+  ai_input = ai_network_inputs_get(network, NULL);
+  ai_output = ai_network_outputs_get(network, NULL);
+
+#if defined(AI_NETWORK_INPUTS_IN_ACTIVATIONS)
+  for (int idx=0; idx < AI_NETWORK_IN_NUM; idx++) { data_ins[idx] = ai_input[idx].data; }
+#else
+  for (int idx=0; idx < AI_NETWORK_IN_NUM; idx++) { ai_input[idx].data = data_ins[idx]; }
+#endif
+#if defined(AI_NETWORK_OUTPUTS_IN_ACTIVATIONS)
+  for (int idx=0; idx < AI_NETWORK_OUT_NUM; idx++) { data_outs[idx] = ai_output[idx].data; }
+#else
+  for (int idx=0; idx < AI_NETWORK_OUT_NUM; idx++) { ai_output[idx].data = data_outs[idx]; }
+#endif
+  return 0;
+}
+
+static int ai_run(void)
+{
+  ai_i32 batch;
+  batch = ai_network_run(network, ai_input, ai_output);
+  if (batch != 1) {
+    ai_log_err(ai_network_get_error(network), "ai_network_run");
+    return -1;
+  }
+  return 0;
+}
+
+/* USER CODE BEGIN 2 */
+/*
+ * Protocol (binary):
+ *  PC -> MCU: 0xAA 0x55 + AI_NETWORK_IN_1_SIZE_BYTES bytes int8 (PPG window)
+ *  MCU -> PC: "R,<class>,<score_x1000>\r\n" / "E,...\r\n"
+ *
+ * For ppg_int8.tflite (200x1 int8): payload is 200 bytes.
+ */
+static int uart_read_exact(uint8_t *buf, uint16_t len, uint32_t timeout_ms)
+{
+  return (HAL_UART_Receive(&huart2, buf, len, timeout_ms) == HAL_OK) ? 0 : -1;
+}
+
+static int acquire_and_process_data(ai_i8* data[])
+{
+  static uint8_t last = 0;
+  uint8_t b;
+  if (uart_read_exact(&b, 1, 20) != 0) return 1;
+  if (!(last == 0xAA && b == 0x55)) { last = b; return 1; }
+  last = 0;
+  HAL_GPIO_WritePin(LD2_GPIO_Port, LD2_Pin, GPIO_PIN_RESET); /* busy */
+  if (uart_read_exact((uint8_t*)data[0], AI_NETWORK_IN_1_SIZE_BYTES, 2000) != 0) {
+    const char *msg = "E,timeout\r\n";
+    HAL_UART_Transmit(&huart2, (uint8_t*)msg, (uint16_t)strlen(msg), 100);
+    HAL_GPIO_WritePin(LD2_GPIO_Port, LD2_Pin, GPIO_PIN_SET);
+    return 1;
+  }
+  return 0;
+}
+
+static int post_process(ai_i8* data[])
+{
+  const ai_i8 *out = (const ai_i8*)data[0];
+  int best = 0;
+  ai_i8 best_v = out[0];
+  for (int i = 1; i < AI_NETWORK_OUT_1_SIZE; i++) {
+    if (out[i] > best_v) { best_v = out[i]; best = i; }
+  }
+  /* approx dequant for default int8 output scale ~0.00390625, zp -128 */
+  int score_x1000 = (int)((((int)best_v) + 128) * 3.90625f);
+  char line[64];
+  int n = snprintf(line, sizeof(line), "R,%d,%d\r\n", best, score_x1000);
+  HAL_UART_Transmit(&huart2, (uint8_t*)line, (uint16_t)n, 100);
+  HAL_GPIO_WritePin(LD2_GPIO_Port, LD2_Pin, GPIO_PIN_SET); /* ready */
+  return 0;
+}
+/* USER CODE END 2 */
+
+void MX_X_CUBE_AI_Init(void)
+{
+  /* USER CODE BEGIN 5 */
+  int ok = ai_boostrap(data_activations0);
+  HAL_GPIO_WritePin(LD2_GPIO_Port, LD2_Pin, ok == 0 ? GPIO_PIN_SET : GPIO_PIN_RESET);
+  /* USER CODE END 5 */
+}
+
+void MX_X_CUBE_AI_Process(void)
+{
+  /* USER CODE BEGIN 6 */
+  int res;
+  if (network) {
+    res = acquire_and_process_data(data_ins);
+    if (res == 0) {
+      res = ai_run();
+      if (res == 0) {
+        res = post_process(data_outs);
+      } else {
+        const char *msg = "E,infer\r\n";
+        HAL_UART_Transmit(&huart2, (uint8_t*)msg, (uint16_t)strlen(msg), 100);
+        HAL_GPIO_WritePin(LD2_GPIO_Port, LD2_Pin, GPIO_PIN_SET);
+      }
+    }
+  }
+  /* USER CODE END 6 */
+}
+
+#ifdef __cplusplus
+}
+#endif
+
+```
+
+
 3. `main.c`는 `MX_USART2_UART_Init()` -> `MX_X_CUBE_AI_Init()` 후 `while(1) MX_X_CUBE_AI_Process();`
 4. 빌드/플래시, LD2 ON 확인.
 
