@@ -32,7 +32,10 @@
 ## 3. PC 실행 (합성 데이터, 즉시 가능)
 ```bat
 pip install numpy tensorflow pyserial pillow matplotlib
-cd D:\github\mcu_ml\Day3-PPG\pc
+md PPG
+cd PPG
+md pc
+cd pc
 
 python make_ppg_dataset.py --source synthetic --out_dir .
 python train_ppg_tflite.py --data_dir . --out_dir .
